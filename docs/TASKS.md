@@ -7,20 +7,21 @@
 
 ## 1. Matriz de Governança de Modelos, Raciocínio e Economia de Tokens
 
-Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro High*) sem perder qualidade de engenharia, adotamos **Roteamento Híbrido Controlado**:
-1. **Seleção Manual do Modelo Principal ao abrir cada Chat de Épico** (evita o custo oculto de orquestradores multiagentes amplos que multiplicam o *system prompt* base por vários agentes simultâneos).
+Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro High_) sem perder qualidade de engenharia, adotamos **Roteamento Híbrido Controlado**:
+
+1. **Seleção Manual do Modelo Principal ao abrir cada Chat de Épico** (evita o custo oculto de orquestradores multiagentes amplos que multiplicam o _system prompt_ base por vários agentes simultâneos).
 2. **Delegação Interna Seletiva para `Model: "flash"` via `invoke_subagent`**: dentro de cada Épico, o agente principal delega a geração de massas estáticas de texto/JSON (dicionário `pt-BR.json`, catálogo das 8 cartas, 7 templates de cartões) para um subagente `flash`, poupando a janela de contexto e os tokens de saída do modelo principal.
 3. **Teto Estrito de Leitura (`Context Ceiling`)**: cada sessão lê **apenas** a spec modular do seu próprio Épico em `docs/specs/`.
 
-| Fase / Sessão | Modelo Recomendado (Seletor da IDE) | Uso Interno de Subagente (`flash`) | Teto de Leitura (`docs/`) | Branch Git (`Lean Gitflow`) | Horário Alvo |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Fase 0 — Fundação e Arquitetura** | **Carbon (High)** *(concluída)* | Não necessário | PDFs originais (única leitura) | `main` (baseline inicial) | 12:15 – 13:00 |
-| **Épico 1 — Setup, Design System, Store, Shell e Telas 1–4 + 1º Deploy** | **Carbon (Medium / Low)** ou **Pro** | **Sim (`flash`):** gerar `pt-BR.json` base + `alexDemoSeed.ts` | `ARCHITECTURE.md` + `specs/epic-1-shell-and-screens-1-4.md` | `feat/epic-1-shell-onboarding` → `main` | 13:00 – 15:00 |
-| **Épico 2 — Motores Determinísticos (`domain`) + Telas 5, 6 e 7** | **Carbon (Medium / High)** *(lógica JITAI + SVG acessível)* | **Sim (`flash`):** popular textos das 8 cartas × 3 estilos no `pt-BR.json` e `libraryCardsCatalog.ts` | `ARCHITECTURE.md` + `specs/epic-2-ema-and-screens-5-7.md` | `feat/epic-2-ema-library` → `main` | 15:00 – 17:15 |
-| **Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)** | **Neon (Medium)** ou **Carbon (Medium)** | **Sim (`flash`):** popular os 7 templates no `pt-BR.json` e `preferenceTemplates.ts` | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seção 1 / Tela 8) | `feat/epic-3a-preference-cards` → `main` | 17:15 – 18:15 |
-| **Épico 3B — Crise, 5 Camadas (A4 Print, Canvas PNG, Offline, QR) e Rota Pública (Telas 9–10)** | **Carbon (Medium)** ou **Pro** | Não necessário | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seções 2 e 3 / Telas 9–10) | `feat/epic-3b-crisis-plan-qr` → `main` | 18:15 – 19:30 |
-| **Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2/COGA, Logotipo e PWA** | **Neon (Medium)** ou **Carbon (Low / Medium)** | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes | `AGENTS.md` + `LOGBOOK.md` + código alvo em `src/` | `feat/epic-4-a11y-pwa-polish` → `main` | 19:30 – 20:45 |
-| **Fase Final — Roteiro de Vídeo (3 min) & Estrutura do Pitch Deck** | **Carbon (High / Medium)** | Não necessário | `README.md` + `LOGBOOK.md` | `docs/pitch-assets` (opcional) | Paralelo / 20:45 – 23:30 |
+| Fase / Sessão                                                                                   | Modelo Recomendado (Seletor da IDE)                         | Uso Interno de Subagente (`flash`)                                                                    | Teto de Leitura (`docs/`)                                                           | Branch Git (`Lean Gitflow`)              | Horário Alvo             |
+| :---------------------------------------------------------------------------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- | :--------------------------------------- | :----------------------- |
+| **Fase 0 — Fundação e Arquitetura**                                                             | **Carbon (High)** _(concluída)_                             | Não necessário                                                                                        | PDFs originais (única leitura)                                                      | `main` (baseline inicial)                | 12:15 – 13:00            |
+| **Épico 1 — Setup, Design System, Store, Shell e Telas 1–4 + 1º Deploy**                        | **Carbon (Medium / Low)** ou **Pro**                        | **Sim (`flash`):** gerar `pt-BR.json` base + `alexDemoSeed.ts`                                        | `ARCHITECTURE.md` + `specs/epic-1-shell-and-screens-1-4.md`                         | `feat/epic-1-shell-onboarding` → `main`  | 13:00 – 15:00            |
+| **Épico 2 — Motores Determinísticos (`domain`) + Telas 5, 6 e 7**                               | **Carbon (Medium / High)** _(lógica JITAI + SVG acessível)_ | **Sim (`flash`):** popular textos das 8 cartas × 3 estilos no `pt-BR.json` e `libraryCardsCatalog.ts` | `ARCHITECTURE.md` + `specs/epic-2-ema-and-screens-5-7.md`                           | `feat/epic-2-ema-library` → `main`       | 15:00 – 17:15            |
+| **Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)**                | **Neon (Medium)** ou **Carbon (Medium)**                    | **Sim (`flash`):** popular os 7 templates no `pt-BR.json` e `preferenceTemplates.ts`                  | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seção 1 / Tela 8)          | `feat/epic-3a-preference-cards` → `main` | 17:15 – 18:15            |
+| **Épico 3B — Crise, 5 Camadas (A4 Print, Canvas PNG, Offline, QR) e Rota Pública (Telas 9–10)** | **Carbon (Medium)** ou **Pro**                              | Não necessário                                                                                        | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seções 2 e 3 / Telas 9–10) | `feat/epic-3b-crisis-plan-qr` → `main`   | 18:15 – 19:30            |
+| **Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2/COGA, Logotipo e PWA**                | **Neon (Medium)** ou **Carbon (Low / Medium)**              | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes                                | `AGENTS.md` + `LOGBOOK.md` + código alvo em `src/`                                  | `feat/epic-4-a11y-pwa-polish` → `main`   | 19:30 – 20:45            |
+| **Fase Final — Roteiro de Vídeo (3 min) & Estrutura do Pitch Deck**                             | **Carbon (High / Medium)**                                  | Não necessário                                                                                        | `README.md` + `LOGBOOK.md`                                                          | `docs/pitch-assets` (opcional)           | Paralelo / 20:45 – 23:30 |
 
 ---
 
@@ -39,6 +40,7 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 ## 3. Detalhamento das Tasks por Épico
 
 ### [x] Fase 0 — Fundação, Arquitetura e Governança
+
 - [x] Configurar `.gitignore` (ignorando `*.pdf` localmente, `node_modules/`, `dist/`, `.vercel/`).
 - [x] Criar `AGENTS.md` na raiz com regras automáticas de workspace (WCAG 2.2, W3C COGA, `useText`, 3 camadas e economia de tokens).
 - [x] Elaborar `README.md` consolidando visão executiva, base científica/normativa, stack e roadmap.
@@ -49,6 +51,7 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 ---
 
 ### [x] Épico 1 — Fundação de Código, Shell Acessível, Persona Alex, Telas 1–4 e 1º Deploy
+
 **Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para JSON/Seed  
 **Branch:** `feat/epic-1-shell-onboarding`
 
@@ -61,6 +64,7 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 ---
 
 ### [x] Épico 2 — Núcleo Longitudinal, Motor Determinístico JITAI e Biblioteca Segura (Telas 5–7)
+
 **Modelo sugerido:** `Carbon (Medium / High)` + subagente `flash` para catálogo textual das 8 cartas  
 **Branch:** `feat/epic-2-ema-library`
 
@@ -74,6 +78,7 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 ---
 
 ### [x] Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)
+
 **Modelo sugerido:** `Neon (Medium)` ou `Carbon (Medium)` + subagente `flash` para os 7 templates  
 **Branch:** `feat/epic-3a-preference-cards`
 
@@ -83,18 +88,20 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 
 ---
 
-### [ ] Épico 3B — Plano de Crise, 5 Camadas de Contingência e QR Público (Telas 9–10)
+### [x] Épico 3B — Plano de Crise, 5 Camadas de Contingência e QR Público (Telas 9–10)
+
 **Modelo sugerido:** `Carbon (Medium)` ou `Pro`  
 **Branch:** `feat/epic-3b-crisis-plan-qr`
 
-- [ ] **T3B.1 — Tela 9 Aba 1 (`/crise` — `Crise Agora`):** Ocultação de navegação secundária, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, barra superior fixa com salto direto para Emergência, Degrau 1 (cartões favoritos em estilo curto + `CalmVisualTimer` silencioso de 3 min), Degrau 2 (WhatsApp/Share 1 toque + `tel:`) e Degrau 3 (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto, busca UPA/CAPS com nota sensorial).
-- [ ] **T3B.2 — Tela 9 Aba 2 (`Montar na Calma` + 5 Camadas de Contingência):** Configuração modular com salvamento parcial, sugestão automática de sinais de alerta (`?aba=montar`), `CrisisPrintSheetA4` (`@media print` com Cartão Rígido Frente/Verso + Folheto Dobrável "sanfoninha" com quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`), `LockScreenCanvasExporter` (Canvas PNG `1080×1920`), `OfflineCrisisFullscreen` (com 3 botões interativos `SIM / NÃO / PRECISO SAIR DAQUI` em `aria-live="assertive"` integrado também ao atalho da Home `/`), QR Code `qrcode.react` baixa densidade (nível `M`) e revogação de token em 1 clique.
-- [ ] **T3B.3 — Tela 10 (`/crise/demo` e `/crise/:token`):** Implementar página pública ultraleve e 100% isolada (LGPD: zero menu, zero acesso a histórico/diário), blocos *Low-Arousal*, discagem rápida + telefone por extenso e estado calmo de token revogado.
-- [ ] **T3B.4 — Portão de Qualidade 3B:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main` (auto-deploy Vercel para teste real do QR Code).
+- [x] **T3B.1 — Tela 9 Aba 1 (`/crise` — `Crise Agora`):** Ocultação de navegação secundária, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, barra superior fixa com salto direto para Emergência, Degrau 1 (cartões favoritos em estilo curto + `CalmVisualTimer` silencioso de 3 min), Degrau 2 (WhatsApp/Share 1 toque + `tel:`) e Degrau 3 (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto, busca UPA/CAPS com nota sensorial).
+- [x] **T3B.2 — Tela 9 Aba 2 (`Montar na Calma` + 5 Camadas de Contingência):** Configuração modular com salvamento parcial, sugestão automática de sinais de alerta (`?aba=montar`), `CrisisPrintSheetA4` (`@media print` com Cartão Rígido Frente/Verso + Folheto Dobrável "sanfoninha" com quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`), `LockScreenCanvasExporter` (Canvas PNG `1080×1920`), `OfflineCrisisFullscreen` (com 3 botões interativos `SIM / NÃO / PRECISO SAIR DAQUI` em `aria-live="assertive"` integrado também ao atalho da Home `/`), QR Code `qrcode.react` baixa densidade (nível `M`) e revogação de token em 1 clique.
+- [x] **T3B.3 — Tela 10 (`/crise/demo` e `/crise/:token`):** Implementar página pública ultraleve e 100% isolada (LGPD: zero menu, zero acesso a histórico/diário), blocos _Low-Arousal_, discagem rápida + telefone por extenso e estado calmo de token revogado.
+- [x] **T3B.4 — Portão de Qualidade 3B:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main` (auto-deploy Vercel para teste real do QR Code).
 
 ---
 
 ### [ ] Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2 / W3C COGA, Identidade Oficial & PWA
+
 **Modelo sugerido:** `Neon (Medium)` ou `Carbon (Low / Medium)`  
 **Branch:** `feat/epic-4-a11y-pwa-polish`
 
