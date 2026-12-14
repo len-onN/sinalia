@@ -21,8 +21,8 @@ html[data-theme='soft'] {
   --color-focus: #0F4C81;
   --color-danger: #9B1C1C;
   --color-danger-fg: #FFFFFF;
-  --logo-accent: #D98A3C;
-  --logo-wave: #2B7A75;
+  --logo-arc: #1D373F;
+  --logo-core: #4B7A78;
 }
 
 html[data-theme='calm_dark'] {
@@ -39,8 +39,8 @@ html[data-theme='calm_dark'] {
   --color-focus: #F6AD55;
   --color-danger: #F87171;
   --color-danger-fg: #180808;
-  --logo-accent: #E5A25D;
-  --logo-wave: #7CC7C1;
+  --logo-arc: #E7ECEF;
+  --logo-core: #63B3AC;
 }
 
 html[data-theme='high_contrast'] {
@@ -57,8 +57,8 @@ html[data-theme='high_contrast'] {
   --color-focus: #FFD60A;
   --color-danger: #FF6B6B;
   --color-danger-fg: #000000;
-  --logo-accent: #FFD60A;
-  --logo-wave: #FFFFFF;
+  --logo-arc: #FFFFFF;
+  --logo-core: #FFD60A;
 }
 
 /* Typographic Scale in rem (supports 200%-400% browser zoom without overflow) */
@@ -132,5 +132,7 @@ html[data-reduced-motion='true'] *::after {
     --color-surface: #FFFFFF !important;
     --color-text: #000000 !important;
     --color-border: #000000 !important;
+    --logo-arc: #000000 !important;
+    --logo-core: #333333 !important;
   }
 }

@@ -17,8 +17,9 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 | **Fase 0 — Fundação e Arquitetura** | **Carbon (High)** *(concluída)* | Não necessário | PDFs originais (única leitura) | `main` (baseline inicial) | 12:15 – 13:00 |
 | **Épico 1 — Setup, Design System, Store, Shell e Telas 1–4 + 1º Deploy** | **Carbon (Medium / Low)** ou **Pro** | **Sim (`flash`):** gerar `pt-BR.json` base + `alexDemoSeed.ts` | `ARCHITECTURE.md` + `specs/epic-1-shell-and-screens-1-4.md` | `feat/epic-1-shell-onboarding` → `main` | 13:00 – 15:00 |
 | **Épico 2 — Motores Determinísticos (`domain`) + Telas 5, 6 e 7** | **Carbon (Medium / High)** *(lógica JITAI + SVG acessível)* | **Sim (`flash`):** popular textos das 8 cartas × 3 estilos no `pt-BR.json` e `libraryCardsCatalog.ts` | `ARCHITECTURE.md` + `specs/epic-2-ema-and-screens-5-7.md` | `feat/epic-2-ema-library` → `main` | 15:00 – 17:15 |
-| **Épico 3 — Cartões, Crise, Impressão A4, Canvas PNG, QR e Rota Pública (Telas 8–10)** | **Carbon (Medium)** ou **Pro** | **Sim (`flash`):** popular os 7 templates de cartões no `pt-BR.json` e `preferenceTemplates.ts` | `ARCHITECTURE.md` + `specs/epic-3-cards-crisis-screens-8-10.md` | `feat/epic-3-cards-crisis` → `main` | 17:15 – 19:30 |
-| **Épico 4 — Auditoria WCAG 2.2/COGA, Logotipo Final, PWA e Polimento** | **Flash** ou **Carbon (Low / Medium)** | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes | `AGENTS.md` + `LOGBOOK.md` + código em `src/` | `feat/epic-4-a11y-pwa-polish` → `main` | 19:30 – 20:45 |
+| **Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)** | **Neon (Medium)** ou **Carbon (Medium)** | **Sim (`flash`):** popular os 7 templates no `pt-BR.json` e `preferenceTemplates.ts` | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seção 1 / Tela 8) | `feat/epic-3a-preference-cards` → `main` | 17:15 – 18:15 |
+| **Épico 3B — Crise, 5 Camadas (A4 Print, Canvas PNG, Offline, QR) e Rota Pública (Telas 9–10)** | **Carbon (Medium)** ou **Pro** | Não necessário | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seções 2 e 3 / Telas 9–10) | `feat/epic-3b-crisis-plan-qr` → `main` | 18:15 – 19:30 |
+| **Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2/COGA, Logotipo e PWA** | **Neon (Medium)** ou **Carbon (Low / Medium)** | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes | `AGENTS.md` + `LOGBOOK.md` + código alvo em `src/` | `feat/epic-4-a11y-pwa-polish` → `main` | 19:30 – 20:45 |
 | **Fase Final — Roteiro de Vídeo (3 min) & Estrutura do Pitch Deck** | **Carbon (High / Medium)** | Não necessário | `README.md` + `LOGBOOK.md` | `docs/pitch-assets` (opcional) | Paralelo / 20:45 – 23:30 |
 
 ---
@@ -72,23 +73,32 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 
 ---
 
-### [ ] Épico 3 — Cartões Cotidianos, Plano de Crise, 5 Camadas de Contingência e QR Público (Telas 8–10)
-**Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para os 7 templates  
-**Branch:** `feat/epic-3-cards-crisis`
+### [ ] Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)
+**Modelo sugerido:** `Neon (Medium)` ou `Carbon (Medium)` + subagente `flash` para os 7 templates  
+**Branch:** `feat/epic-3a-preference-cards`
 
-- [ ] **T3.1 — Domínio de Cartões & Templates:** Implementar `CardMessageBuilder` (combinação de tom `cordial | direto` + abertura opcional de autismo + chips) com testes unitários e popular os 7 modelos sugeridos.
-- [ ] **T3.2 — Tela 8 (`/cartoes`):** Implementar `Meus Cartões` (Copiar, Compartilhar via `navigator.share`, Fixar na Home, Duplicar, Editar, Excluir + Desfazer), grade dos 7 Modelos + Criar do zero, Construtor em 4 blocos com prévia 100% editável e **Modo Balcão** tela cheia (`>= 7:1`, `Esc` devolvendo foco).
-- [ ] **T3.3 — Tela 9 Aba 1 (`/crise` — `Crise Agora`):** Ocultação de navegação secundária, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, barra superior fixa com salto direto para Emergência, Degrau 1 (cartões favoritos em estilo curto + `CalmVisualTimer` silencioso de 3 min), Degrau 2 (WhatsApp/Share 1 toque + `tel:`) e Degrau 3 (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto, busca UPA/CAPS com nota sensorial).
-- [ ] **T3.4 — Tela 9 Aba 2 (`Montar na Calma` + 5 Camadas de Contingência):** Configuração modular com salvamento parcial, sugestão automática de sinais de alerta, `CrisisPrintSheetA4` (`@media print` com Cartão Rígido Frente/Verso + Folheto Dobrável "sanfoninha" com quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`), `LockScreenExporter` (Canvas PNG `1080×1920`), `OfflineCrisisFullscreen` (com 3 botões interativos `SIM / NÃO / PRECISO SAIR DAQUI` em `aria-live="assertive"`), QR Code `qrcode.react` baixa densidade (nível `M`) e revogação de token em 1 clique.
-- [ ] **T3.5 — Tela 10 (`/crise/demo` e `/crise/:token`):** Implementar página pública ultraleve e 100% isolada (zero menu, zero acesso a histórico/diário), blocos *Low-Arousal*, discagem rápida + telefone por extenso e estado calmo de token revogado.
-- [ ] **T3.6 — Portão de Qualidade:** Validar `typecheck` + `test` + `build` e merge na `main` (auto-deploy Vercel para teste real do QR Code).
+- [ ] **T3A.1 — Domínio de Cartões & Templates:** Implementar `CardMessageBuilder` (combinação determinística de tom `cordial | direto` + abertura opcional de autismo + chips) com testes unitários Vitest e popular os 7 modelos sugeridos (`preferenceTemplates.ts` + `pt-BR.json`) via subagente `flash`.
+- [ ] **T3A.2 — Tela 8 (`/cartoes`):** Implementar `Meus Cartões` (Copiar, Compartilhar via `navigator.share`, Fixar na Home, Duplicar, Editar, Excluir + Desfazer 5s), grade dos 7 Modelos + Criar do zero, Construtor em 4 blocos com prévia 100% editável e **Modo Balcão** tela cheia (`>= 7:1`, `Esc` devolvendo foco).
+- [ ] **T3A.3 — Portão de Qualidade 3A:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main`.
 
 ---
 
-### [ ] Épico 4 — Auditoria WCAG 2.2 / W3C COGA, Identidade Final, PWA Offline e Polimento do Vídeo
-**Modelo sugerido:** `Flash` ou `Carbon (Low / Medium)`  
+### [ ] Épico 3B — Plano de Crise, 5 Camadas de Contingência e QR Público (Telas 9–10)
+**Modelo sugerido:** `Carbon (Medium)` ou `Pro`  
+**Branch:** `feat/epic-3b-crisis-plan-qr`
+
+- [ ] **T3B.1 — Tela 9 Aba 1 (`/crise` — `Crise Agora`):** Ocultação de navegação secundária, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, barra superior fixa com salto direto para Emergência, Degrau 1 (cartões favoritos em estilo curto + `CalmVisualTimer` silencioso de 3 min), Degrau 2 (WhatsApp/Share 1 toque + `tel:`) e Degrau 3 (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto, busca UPA/CAPS com nota sensorial).
+- [ ] **T3B.2 — Tela 9 Aba 2 (`Montar na Calma` + 5 Camadas de Contingência):** Configuração modular com salvamento parcial, sugestão automática de sinais de alerta (`?aba=montar`), `CrisisPrintSheetA4` (`@media print` com Cartão Rígido Frente/Verso + Folheto Dobrável "sanfoninha" com quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`), `LockScreenCanvasExporter` (Canvas PNG `1080×1920`), `OfflineCrisisFullscreen` (com 3 botões interativos `SIM / NÃO / PRECISO SAIR DAQUI` em `aria-live="assertive"` integrado também ao atalho da Home `/`), QR Code `qrcode.react` baixa densidade (nível `M`) e revogação de token em 1 clique.
+- [ ] **T3B.3 — Tela 10 (`/crise/demo` e `/crise/:token`):** Implementar página pública ultraleve e 100% isolada (LGPD: zero menu, zero acesso a histórico/diário), blocos *Low-Arousal*, discagem rápida + telefone por extenso e estado calmo de token revogado.
+- [ ] **T3B.4 — Portão de Qualidade 3B:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main` (auto-deploy Vercel para teste real do QR Code).
+
+---
+
+### [ ] Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2 / W3C COGA, Identidade Oficial & PWA
+**Modelo sugerido:** `Neon (Medium)` ou `Carbon (Low / Medium)`  
 **Branch:** `feat/epic-4-a11y-pwa-polish`
 
-- [ ] **T4.1 — Integração do Logotipo Definitivo & Manifesto PWA:** Integrar arte final do logotipo Sinalia (SVG + ícones `180/192/512px`) e configurar `manifest.webmanifest` / cache offline básico para funcionamento real sem internet.
+- [ ] **T4.0 — Ajustes Consolidados da Validação Humana (Épicos 1–3):** Aplicar correções visuais, de fluxo e de usabilidade levantadas nos testes em produção.
+- [ ] **T4.1 — Ícones PWA & Manifesto Offline:** Gerar os ícones PNG `180/192/512px` a partir do vetor oficial já integrado (`<SinaliaLogo />` / `public/favicon.svg` / `docs/brand/sinalia-logo-oficial.jpg`) e configurar `manifest.webmanifest` / cache offline básico.
 - [ ] **T4.2 — Auditoria Pente-Fino de Acessibilidade e Textos:** Conferir hierarquia de `<h1>`–`<h3>` nas 10 rotas, navegação integral por `Tab`/`Shift+Tab`/`Esc`, zero strings hardcoded fora de `pt-BR.json`, zoom `200%` sem scroll horizontal em viewport `360px` e layout de impressão `@media print`.
 - [ ] **T4.3 — Ensaio do "Caminho Feliz" do Pitch + Deploy Final:** Validar o fluxo completo da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code por câmera de celular real).
