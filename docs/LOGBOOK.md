@@ -109,3 +109,32 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 
 ### Handoff para a Próxima Sessão (Épico 3B)
 - **Próximo passo imediato:** Executar o **Épico 3B** (`feat/epic-3b-crisis-plan-qr`, modelo **Carbon Medium** ou **Pro**) lendo apenas `docs/LOGBOOK.md`, `AppState.ts`, `useAppStore.ts` e as Seções 2 e 3 de `docs/specs/epic-3-cards-crisis-screens-8-10.md` para implementar a Tela 9 (`/crise` — `Crise Agora` + `Montar na Calma` com as 5 Camadas de Contingência) e a Tela 10 (`/crise/demo` e `/crise/:token`).
+
+---
+
+## [2026-12-14 17:55] Épico 3B — Plano de Crise, 5 Camadas de Contingência e Página Pública QR (Telas 9–10)
+
+- **Status:** Concluído (`100%` — T3B.1 a T3B.4)
+- **Branch:** `feat/epic-3b-crisis-plan-qr` → merge `--no-ff` na `main`
+- **Modelo utilizado:** Gemini 4 Carbon (Medium)
+
+### Entregas Realizadas
+1. **Domínio, Exportador Canvas & Store (T3B.1 / T3B.2):**
+   - `CrisisPlanService` (`src/domain/services/CrisisPlanService.ts`): resolução segura de cartas do Degrau 1 (fallback `['card-5', 'card-4']`, limite de 3), geração de tokens curtos de 6 caracteres sem ambiguidade visual (`0/O/1/l/I`), validação determinística de token público, sanitização/formatação telefônica (`tel:`, deep-link WhatsApp, exibição formatada e escrita dos dígitos por extenso) e montagem da URL curta pública.
+   - `LockScreenCanvasExporter` (`src/infrastructure/canvas/LockScreenCanvasExporter.ts`): exportação HTML5 Canvas PNG vertical `1080×1920` em alto contraste (`#000000` / `#FFD60A` / `#FFFFFF`) respeitando a área do relógio da tela de bloqueio, com aviso de mutismo, 3 ações imediatas, alerta a evitar, telefone de confiança ampliado + por extenso e link curto.
+   - `useAppStore.ts`: ações `updateCrisisPlan` (salvamento modular sincronizado com `libraryFeedback[id].savedInCrisis`), `rotateCrisisPublicToken`, `setCrisisTokenActive` e `restoreDemoCrisisToken`.
+   - `pt-BR.json` & `index.css`: 100% das chaves `crisis.*`, `public_crisis.*` e `digits.*` externalizadas e regras `@media print` A4 dedicadas (`.sinalia-print-only` / `.sinalia-screen-only`).
+2. **Tela 9 (`/crise` — `Crise Agora` + `Montar na Calma` e 5 Camadas de Contingência) (T3B.1 e T3B.2):**
+   - **Aba 1 (`Crise Agora`):** ocultação automática da navegação secundária via `AppShell`, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, faixa superior fixa (`Sair do Modo Crise`, `Mostrar Cartão na Tela` e salto direto de foco para Emergência), **Degrau 1** (cartas salvas forçadas para estilo `Direto e curto` + `CalmVisualTimer` silencioso de 3 min com barra contínua sem dígitos piscando e anúncios apenas no início/conclusão), **Degrau 2** (envio WhatsApp 1 toque, compartilhamento nativo e `tel:` com dígitos por extenso) e **Degrau 3** (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto com igual destaque, e busca de `UPA/CAPS` com nota clínica sensorial em linha).
+   - **Aba 2 (`Montar na Calma`, suportando `?aba=montar`):** salvamento modular nos 4 blocos (sinais de alerta sugeridos dos check-ins + campo livre, seleção de até 3 cartas da Biblioteca Segura, até 2 contatos + mensagem pronta e dados do cartão portátil com aviso LGPD contra CPF/endereço) + **Central das 5 Camadas de Contingência**:
+     1. `CrisisPrintSheetA4` (`@media print` + prévia opcional em tela): Cartão Rígido Frente/Verso com telefone por extenso, QR nível `M` e dica de plastificação fosca + Folheto Dobrável de Bolso ("sanfoninha" 100% analógica) com mini quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`.
+     2. `LockScreenCanvasExporter`: download PNG `1080×1920`.
+     3. Link curto digitável + cópia direta e envio preventivo.
+     4. `OfflineCrisisFullscreen`: tela cheia `>= 7:1` com 3 botões interativos (`SIM / NÃO / PRECISO SAIR DAQUI`) ampliando a resposta na tela com `aria-live="assertive"`, integrado também ao atalho `"Mostrar meu cartão de crise"` da Home (`/`).
+     5. `QRCodeSVG` (`qrcode.react`) nível `M`, sem logo central, margem branca preservada, `role="img"` + `aria-label` e controle LGPD de revogação/rotação do token em 1 clique.
+3. **Tela 10 (`/crise/demo` e `/crise/:token` — `PublicCrisisView`) (T3B.3):**
+   - Página pública ultraleve renderizada fora do `AppShell` e 100% isolada (lê exclusivamente `state.crisisPlan`, zero acesso a `checkins`, diário, áudios, cartões ou sessão), com contraste `>= 7:1`, suporte a zoom até 400%, os 7 blocos *Low-Arousal* obrigatórios, discagem rápida + telefone por extenso e estado calmo de token revogado sem vazamento de dados.
+4. **Validação (T3B.4):** `npm run typecheck`, `npm run test` (9 arquivos / 31 testes) e `npm run build` aprovados `100%`.
+
+### Handoff para a Próxima Sessão (Épico 4)
+- **Próximo passo imediato:** Executar o **Épico 4** (`feat/epic-4-a11y-pwa-polish`) para ajustes consolidados da validação humana em produção (`T4.0`), geração dos ícones PNG `180/192/512px` + `manifest.webmanifest` (`T4.1`), auditoria pente-fino WCAG 2.2 / W3C COGA nas 10 telas (`T4.2`) e ensaio final do caminho feliz do Pitch (`T4.3`).

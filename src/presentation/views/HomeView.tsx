@@ -10,7 +10,6 @@ import {
   History,
   Maximize2,
   PauseCircle,
-  Phone,
   PlayCircle,
   ShieldAlert,
   Sparkles,
@@ -19,13 +18,14 @@ import {
 import type { CheckinMode, PreferenceCard } from '../../domain/entities/AppState';
 import { FocusTrapModal } from '../components/a11y/FocusTrapModal';
 import { useLiveAnnouncer } from '../components/a11y/LiveAnnouncer';
+import { OfflineCrisisFullscreen } from '../components/crisis/OfflineCrisisFullscreen';
 import { useTranslator } from '../hooks/useText';
 import { useAppStore } from '../store/useAppStore';
 
 export const HomeView: React.FC = () => {
   const navigate = useNavigate();
   const t = useTranslator();
-  const { announcePolite, announceAssertive } = useLiveAnnouncer();
+  const { announcePolite } = useLiveAnnouncer();
 
   const session = useAppStore((state) => state.session);
   const preferences = useAppStore((state) => state.preferences);
@@ -42,7 +42,6 @@ export const HomeView: React.FC = () => {
     null,
   );
   const [isCrisisCardOpen, setIsCrisisCardOpen] = useState(false);
-  const [crisisSignalBanner, setCrisisSignalBanner] = useState<string>('');
 
   const trimmedName = session.displayName.trim();
   const greeting = trimmedName
@@ -79,18 +78,6 @@ export const HomeView: React.FC = () => {
     }
   };
 
-  const handleCrisisQuickReply = (replyType: 'yes' | 'no' | 'leave') => {
-    const messageKey =
-      replyType === 'yes'
-        ? 'home.crisis_modal_said_yes'
-        : replyType === 'no'
-          ? 'home.crisis_modal_said_no'
-          : 'home.crisis_modal_said_leave';
-    const message = t(messageKey);
-    setCrisisSignalBanner(message);
-    announceAssertive(message);
-  };
-
   const safeWindowsFormatted = preferences.safeWindows
     .map((w) => `${w.start}–${w.end}`)
     .join(' · ');
@@ -120,10 +107,7 @@ export const HomeView: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => {
-            setCrisisSignalBanner('');
-            setIsCrisisCardOpen(true);
-          }}
+          onClick={() => setIsCrisisCardOpen(true)}
           className="min-h-[3.5rem] px-5 py-3.5 rounded-xl border-2 border-border-strong bg-surface text-text font-bold text-base inline-flex items-center justify-center gap-2.5 hover:bg-surface-muted"
         >
           <Maximize2 className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -461,158 +445,13 @@ export const HomeView: React.FC = () => {
         )}
       </FocusTrapModal>
 
-      {/* Modal Cartão Digital de Crise em Tela Cheia Offline (1 toque, zero cliques intermediários) */}
-      <FocusTrapModal
+      {/* Camada 4 — Cartão Digital de Crise em Tela Cheia Offline (compartilhado com /crise) */}
+      <OfflineCrisisFullscreen
         isOpen={isCrisisCardOpen}
         onClose={() => setIsCrisisCardOpen(false)}
-        title={t('home.crisis_modal_title')}
-        fullscreen
-        highContrast
-      >
-        <div className="space-y-6">
-          <p className="text-base text-neutral-200">
-            {t('home.crisis_modal_subtitle')}
-          </p>
-
-          {crisisPlan.supportMessage ? (
-            <div className="rounded-2xl border-2 border-[#FFD60A] bg-neutral-950 p-5 sm:p-6 space-y-2">
-              {crisisPlan.displayName && (
-                <p className="text-sm font-bold uppercase tracking-wide text-[#FFD60A]">
-                  {crisisPlan.displayName}
-                  {crisisPlan.pronouns ? ` (${crisisPlan.pronouns})` : ''}
-                </p>
-              )}
-              <p className="text-xl sm:text-2xl font-bold leading-relaxed text-white">
-                {crisisPlan.supportMessage}
-              </p>
-            </div>
-          ) : (
-            <p className="text-base text-neutral-200">
-              {t('home.crisis_modal_empty_plan')}
-            </p>
-          )}
-
-          {/* Botões interativos de comunicação sem fala (aria-live="assertive") */}
-          <div className="space-y-3">
-            <p className="text-sm font-bold uppercase tracking-wide text-neutral-300">
-              {t('home.crisis_modal_speak_label')}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => handleCrisisQuickReply('yes')}
-                className="min-h-[3.75rem] px-4 py-3.5 rounded-xl border-2 border-white bg-neutral-900 text-white font-extrabold text-lg hover:border-[#FFD60A]"
-              >
-                {t('home.crisis_modal_btn_yes')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCrisisQuickReply('no')}
-                className="min-h-[3.75rem] px-4 py-3.5 rounded-xl border-2 border-white bg-neutral-900 text-white font-extrabold text-lg hover:border-[#FFD60A]"
-              >
-                {t('home.crisis_modal_btn_no')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCrisisQuickReply('leave')}
-                className="min-h-[3.75rem] px-4 py-3.5 rounded-xl border-2 border-[#FFD60A] bg-[#FFD60A] text-black font-extrabold text-lg"
-              >
-                {t('home.crisis_modal_btn_leave')}
-              </button>
-            </div>
-
-            {crisisSignalBanner && (
-              <div
-                role="alert"
-                className="rounded-xl border-2 border-[#FFD60A] bg-neutral-900 p-4 text-lg font-extrabold text-[#FFD60A]"
-              >
-                {crisisSignalBanner}
-              </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {crisisPlan.whatHelps.length > 0 && (
-              <div className="rounded-xl border border-white/70 bg-neutral-950 p-4 space-y-2">
-                <h3 className="text-base font-bold text-[#FFD60A]">
-                  {t('home.crisis_modal_helps_title')}
-                </h3>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-white">
-                  {crisisPlan.whatHelps.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {crisisPlan.whatToAvoid.length > 0 && (
-              <div className="rounded-xl border border-white/70 bg-neutral-950 p-4 space-y-2">
-                <h3 className="text-base font-bold text-[#FFD60A]">
-                  {t('home.crisis_modal_avoid_title')}
-                </h3>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-white">
-                  {crisisPlan.whatToAvoid.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {crisisPlan.trustedContacts.length > 0 && (
-            <div className="rounded-xl border border-white/70 bg-neutral-950 p-4 space-y-2">
-              <h3 className="text-base font-bold text-[#FFD60A]">
-                {t('home.crisis_modal_contact_title')}
-              </h3>
-              {crisisPlan.trustedContacts.map((contact, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                >
-                  <span className="text-base font-semibold text-white">
-                    {contact.name} ({contact.relation}) — {contact.phone}
-                  </span>
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="min-h-[3.5rem] px-4 py-2.5 rounded-xl border-2 border-[#FFD60A] bg-[#FFD60A] text-black font-bold inline-flex items-center justify-center gap-2"
-                  >
-                    <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{contact.phone}</span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {crisisPlan.medicalAlerts && (
-            <div className="rounded-xl border border-white/70 bg-neutral-950 p-4 space-y-1">
-              <h3 className="text-base font-bold text-[#FFD60A]">
-                {t('home.crisis_modal_medical_title')}
-              </h3>
-              <p className="text-sm sm:text-base text-white">
-                {crisisPlan.medicalAlerts}
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Link
-              to="/crise"
-              onClick={() => setIsCrisisCardOpen(false)}
-              className="min-h-[3.5rem] px-5 py-3 rounded-xl border-2 border-[#FFD60A] bg-neutral-900 text-[#FFD60A] font-bold inline-flex items-center justify-center"
-            >
-              {t('home.crisis_modal_open_full')}
-            </Link>
-            <button
-              type="button"
-              onClick={() => setIsCrisisCardOpen(false)}
-              className="min-h-[3.5rem] px-5 py-3 rounded-xl border-2 border-white bg-neutral-900 text-white font-bold inline-flex items-center justify-center"
-            >
-              {t('home.crisis_modal_close')}
-            </button>
-          </div>
-        </div>
-      </FocusTrapModal>
+        crisisPlan={crisisPlan}
+        showOpenCrisisModeLink
+      />
     </div>
   );
 };

@@ -1,35 +1,59 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Phone } from 'lucide-react';
+import { AlertTriangle, Phone } from 'lucide-react';
+import { isPublicCrisisTokenValid } from '../../domain/services/CrisisPlanService';
 import { SkipLink } from '../components/a11y/SkipLink';
-import { useText } from '../hooks/useText';
-import { useThemeSync } from '../hooks/useThemeSync';
+import { usePhoneFormatter } from '../hooks/usePhoneFormatter';
+import { useTranslator } from '../hooks/useText';
 import { useAppStore } from '../store/useAppStore';
 
 /**
- * Rota pública estritamente isolada (/crise/demo e /crise/:token):
- * Renderizada FORA do AppShell (zero barra de navegação do aplicativo) e
- * lê exclusivamente state.crisisPlan (jamais acessa checkins, diário, áudios ou sessão).
+ * Tela 10 — Página Pública Isolada (/crise/demo e /crise/:token):
+ * - Renderizada FORA do AppShell (zero barra de navegação, zero menu do aplicativo).
+ * - Isolamento Estrutural LGPD: lê EXCLUSIVAMENTE `state.crisisPlan`
+ *   (jamais importa ou acessa `checkins`, `preferenceCards`, notas de diário, áudios ou `session`).
+ * - Contraste AAA >= 7:1 forçado para leitura rápida em emergências e suporte a zoom até 400%.
  */
 export const PublicCrisisView: React.FC = () => {
   const { token } = useParams<{ token?: string }>();
   const resolvedToken = token ?? 'demo';
 
-  // Alto contraste garantido para leitura rápida por terceiros em situação de crise
-  useThemeSync(true);
+  const t = useTranslator();
+  const formatPhone = usePhoneFormatter();
 
+  // Acesso estritamente isolado a crisisPlan (LGPD)
   const crisisPlan = useAppStore((state) => state.crisisPlan);
 
-  const title = useText('placeholders.public_crisis_title');
-  const subtitle = useText('placeholders.public_crisis_body');
-  const inactiveNotice = useText('placeholders.public_crisis_inactive');
-  const helpsTitle = useText('home.crisis_modal_helps_title');
-  const avoidTitle = useText('home.crisis_modal_avoid_title');
-  const contactTitle = useText('home.crisis_modal_contact_title');
-  const medicalTitle = useText('home.crisis_modal_medical_title');
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'high_contrast');
+  }, []);
 
-  const isTokenValid =
-    crisisPlan.tokenActive && crisisPlan.publicToken === resolvedToken;
+  const isTokenValid = isPublicCrisisTokenValid(crisisPlan, resolvedToken);
+
+  const defaultHelps = [
+    t('public_crisis.helps_default_1'),
+    t('public_crisis.helps_default_2'),
+    t('public_crisis.helps_default_3'),
+    t('public_crisis.helps_default_4'),
+  ];
+
+  const defaultAvoid = [
+    t('public_crisis.avoid_default_1'),
+    t('public_crisis.avoid_default_2'),
+    t('public_crisis.avoid_default_3'),
+  ];
+
+  const helpsList =
+    crisisPlan.whatHelps.length > 0 ? crisisPlan.whatHelps : defaultHelps;
+  const avoidList =
+    crisisPlan.whatToAvoid.length > 0 ? crisisPlan.whatToAvoid : defaultAvoid;
+
+  const holderName = crisisPlan.displayName?.trim() ?? '';
+  const holderPronouns = crisisPlan.pronouns?.trim() ?? '';
+  const medicalAlerts = crisisPlan.medicalAlerts?.trim() ?? '';
+  const validContacts = crisisPlan.trustedContacts.filter(
+    (c) => c.name.trim() || c.phone.trim(),
+  );
 
   return (
     <div className="min-h-screen bg-bg text-text">
@@ -40,88 +64,254 @@ export const PublicCrisisView: React.FC = () => {
         tabIndex={-1}
         className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6 focus:outline-none"
       >
-        <header className="space-y-2 border-b border-border pb-4">
-          <h1 className="text-2xl sm:text-3xl font-bold text-text">
-            {crisisPlan.contextHeader && isTokenValid
-              ? crisisPlan.contextHeader
-              : title}
+        <header className="border-b-2 border-border pb-4">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary leading-snug">
+            {t('public_crisis.title')}
           </h1>
-          <p className="text-sm sm:text-base text-text-muted">{subtitle}</p>
         </header>
 
         {!isTokenValid ? (
-          <section className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-6">
-            <p className="text-lg font-semibold text-text">{inactiveNotice}</p>
+          /* Estado Calmo de Token Revogado — Zero vazamento de dados do titular */
+          <section
+            aria-label={t('public_crisis.title')}
+            className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-6 space-y-5"
+          >
+            <p className="text-lg sm:text-xl font-bold text-text leading-relaxed">
+              {t('public_crisis.revoked_message')}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a
+                href="tel:192"
+                className="min-h-[3.5rem] px-5 py-3.5 rounded-xl border-2 border-border-strong bg-primary text-primary-fg font-extrabold text-base inline-flex items-center justify-center gap-2.5"
+              >
+                <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>{t('public_crisis.revoked_samu_cta')}</span>
+              </a>
+
+              <a
+                href="tel:193"
+                className="min-h-[3.5rem] px-5 py-3.5 rounded-xl border-2 border-border-strong bg-surface text-text font-extrabold text-base inline-flex items-center justify-center gap-2.5"
+              >
+                <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>{t('public_crisis.revoked_fire_cta')}</span>
+              </a>
+            </div>
           </section>
         ) : (
           <>
-            <section className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-5 sm:p-6 space-y-3">
-              {crisisPlan.displayName && (
-                <p className="text-base font-bold text-primary">
-                  {crisisPlan.displayName}
-                  {crisisPlan.pronouns ? ` (${crisisPlan.pronouns})` : ''}
-                </p>
-              )}
+            {/* 1. Cabeçalho de Contexto (Low-Arousal) */}
+            <section
+              aria-label={t('public_crisis.title')}
+              className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-5 sm:p-6 space-y-3"
+            >
               <p className="text-xl sm:text-2xl font-bold leading-relaxed text-text">
-                {crisisPlan.supportMessage}
+                {t('public_crisis.context_header')}
               </p>
             </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {crisisPlan.whatHelps.length > 0 && (
-                <section className="sinalia-card rounded-2xl border border-border bg-surface p-5 space-y-2">
-                  <h2 className="text-lg font-bold text-primary">{helpsTitle}</h2>
-                  <ul className="list-disc pl-5 space-y-1.5 text-base text-text">
-                    {crisisPlan.whatHelps.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+            {/* 5a. Identificação opcional do titular (apenas se preenchida) */}
+            {holderName && (
+              <section
+                aria-labelledby="public-holder-heading"
+                className="sinalia-card rounded-2xl border-2 border-border bg-surface p-5 space-y-1.5"
+              >
+                <h2
+                  id="public-holder-heading"
+                  className="text-base font-extrabold uppercase tracking-wider text-primary"
+                >
+                  {t('public_crisis.holder_section_title')}
+                </h2>
+                <p className="text-lg sm:text-xl font-extrabold text-text break-words">
+                  {t('public_crisis.holder_name_prefix')} {holderName}
+                  {holderPronouns ? ` · ${holderPronouns}` : ''}
+                </p>
+              </section>
+            )}
 
-              {crisisPlan.whatToAvoid.length > 0 && (
-                <section className="sinalia-card rounded-2xl border border-border bg-surface p-5 space-y-2">
-                  <h2 className="text-lg font-bold text-primary">{avoidTitle}</h2>
-                  <ul className="list-disc pl-5 space-y-1.5 text-base text-text">
-                    {crisisPlan.whatToAvoid.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-
-            {crisisPlan.trustedContacts.length > 0 && (
-              <section className="sinalia-card rounded-2xl border border-border bg-surface p-5 space-y-3">
-                <h2 className="text-lg font-bold text-primary">{contactTitle}</h2>
-                {crisisPlan.trustedContacts.map((contact, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                  >
-                    <span className="text-base font-semibold text-text">
-                      {contact.name} ({contact.relation}) — {contact.phone}
-                    </span>
-                    <a
-                      href={`tel:${contact.phone}`}
-                      className="min-h-[3.5rem] px-5 py-3 rounded-xl bg-primary text-primary-fg font-bold inline-flex items-center justify-center gap-2"
-                    >
-                      <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
-                      <span>{contact.phone}</span>
-                    </a>
-                  </div>
+            {/* 2. O que AJUDA agora */}
+            <section
+              aria-labelledby="public-helps-heading"
+              className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-5 sm:p-6 space-y-3"
+            >
+              <h2
+                id="public-helps-heading"
+                className="text-xl font-extrabold text-primary"
+              >
+                {t('public_crisis.helps_title')}
+              </h2>
+              <ul className="list-disc pl-6 space-y-2 text-base sm:text-lg font-medium text-text leading-relaxed">
+                {helpsList.map((item, idx) => (
+                  <li key={idx}>{item}</li>
                 ))}
+              </ul>
+            </section>
+
+            {/* 3. O que EVITAR */}
+            <section
+              aria-labelledby="public-avoid-heading"
+              className="sinalia-card rounded-2xl border-2 border-border bg-surface p-5 sm:p-6 space-y-3"
+            >
+              <h2
+                id="public-avoid-heading"
+                className="text-xl font-extrabold text-primary"
+              >
+                {t('public_crisis.avoid_title')}
+              </h2>
+              <ul className="list-disc pl-6 space-y-2 text-base sm:text-lg font-medium text-text leading-relaxed">
+                {avoidList.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            {/* 4. Como se comunicar comigo agora */}
+            <section
+              aria-labelledby="public-comm-heading"
+              className="sinalia-card rounded-2xl border-2 border-border bg-surface p-5 sm:p-6 space-y-2.5"
+            >
+              <h2
+                id="public-comm-heading"
+                className="text-xl font-extrabold text-primary"
+              >
+                {t('public_crisis.comm_title')}
+              </h2>
+              <p className="text-base sm:text-lg text-text leading-relaxed">
+                {t('public_crisis.comm_body')}
+              </p>
+            </section>
+
+            {/* 5b. Contatos de Confiança (apenas se preenchidos) */}
+            {validContacts.length > 0 && (
+              <section
+                aria-labelledby="public-contacts-heading"
+                className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-5 sm:p-6 space-y-4"
+              >
+                <h2
+                  id="public-contacts-heading"
+                  className="text-xl font-extrabold text-primary"
+                >
+                  {t('public_crisis.contacts_title')}
+                </h2>
+
+                <div className="space-y-4">
+                  {validContacts.map((contact, idx) => {
+                    const phoneInfo = formatPhone(contact.phone);
+                    const relationText = contact.relation.trim() || '—';
+                    return (
+                      <div
+                        key={idx}
+                        className="rounded-xl border-2 border-border bg-bg p-4 space-y-3"
+                      >
+                        <div className="space-y-1">
+                          <p className="text-lg font-extrabold text-text break-words">
+                            {contact.name}
+                            {contact.relation ? ` (${contact.relation})` : ''}
+                          </p>
+                          {phoneInfo.display && (
+                            <p className="text-xl sm:text-2xl font-extrabold text-primary break-words">
+                              <span className="text-base font-bold text-text mr-1.5">
+                                {t('public_crisis.phone_label')}
+                              </span>
+                              {phoneInfo.display}
+                            </p>
+                          )}
+                          {phoneInfo.spelled && (
+                            <p className="text-sm sm:text-base text-text-muted leading-snug break-words">
+                              <span className="font-bold text-text">
+                                {t('public_crisis.phone_spelled_label')}
+                              </span>{' '}
+                              {phoneInfo.spelled}
+                            </p>
+                          )}
+                        </div>
+
+                        {phoneInfo.telHref && (
+                          <a
+                            href={phoneInfo.telHref}
+                            aria-label={t('public_crisis.call_contact_aria', {
+                              name: contact.name,
+                              relation: relationText,
+                              phone: phoneInfo.display,
+                            })}
+                            className="w-full min-h-[3.5rem] px-5 py-3.5 rounded-xl border-2 border-border-strong bg-primary text-primary-fg font-extrabold text-base sm:text-lg inline-flex items-center justify-center gap-2.5"
+                          >
+                            <Phone
+                              className="w-5 h-5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {t('public_crisis.call_contact_cta', {
+                                name: contact.name,
+                                relation: relationText,
+                              })}
+                            </span>
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </section>
             )}
 
-            {crisisPlan.medicalAlerts && (
-              <section className="sinalia-card rounded-2xl border border-border bg-surface p-5 space-y-1.5">
-                <h2 className="text-lg font-bold text-primary">{medicalTitle}</h2>
-                <p className="text-base text-text">{crisisPlan.medicalAlerts}</p>
+            {/* 5c. Alertas médicos críticos (apenas se preenchidos) */}
+            {medicalAlerts && (
+              <section
+                aria-labelledby="public-medical-heading"
+                className="sinalia-card rounded-2xl border-2 border-border-strong bg-surface p-5 sm:p-6 space-y-2"
+              >
+                <h2
+                  id="public-medical-heading"
+                  className="text-xl font-extrabold text-primary"
+                >
+                  {t('public_crisis.medical_title')}
+                </h2>
+                <p className="text-base sm:text-lg font-semibold text-text leading-relaxed break-words">
+                  {medicalAlerts}
+                </p>
               </section>
             )}
+
+            {/* 6. Quando chamar o SAMU 192 */}
+            <section
+              aria-labelledby="public-samu-heading"
+              className="sinalia-card rounded-2xl border-2 border-border bg-surface p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-center gap-2.5">
+                <AlertTriangle
+                  className="w-6 h-6 text-primary shrink-0"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="public-samu-heading"
+                  className="text-xl font-extrabold text-primary"
+                >
+                  {t('public_crisis.samu_section_title')}
+                </h2>
+              </div>
+
+              <p className="text-base sm:text-lg text-text leading-relaxed">
+                {t('public_crisis.samu_section_body')}
+              </p>
+
+              <a
+                href="tel:192"
+                className="w-full sm:w-auto min-h-[3.5rem] px-6 py-3.5 rounded-xl border-2 border-border-strong bg-primary text-primary-fg font-extrabold text-base inline-flex items-center justify-center gap-2.5"
+              >
+                <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>{t('public_crisis.samu_call_cta')}</span>
+              </a>
+            </section>
           </>
         )}
+
+        {/* 7. Rodapé de limite e privacidade LGPD */}
+        <footer className="pt-4 border-t border-border">
+          <p className="text-sm text-text-muted leading-relaxed">
+            {t('public_crisis.lgpd_footer')}
+          </p>
+        </footer>
       </main>
     </div>
   );

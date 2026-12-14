@@ -3,6 +3,7 @@ import type {
   CheckinMode,
   CheckinRecord,
   CommunicationStyle,
+  CrisisPlanState,
   FontSizeScale,
   LibraryFeedbackItem,
   LibraryRating,
@@ -12,6 +13,7 @@ import type {
   SinaliaAppState,
   ThemeMode,
 } from '../../domain/entities/AppState';
+import { generateShortPublicToken } from '../../domain/services/CrisisPlanService';
 import {
   createAlexDemoSeed,
   createEmptyAppState,
@@ -105,6 +107,12 @@ export interface AppStore extends SinaliaAppState {
   ) => void;
   toggleCardInCrisisPlan: (cardId: string) => boolean;
   mergeCrisisWarningSigns: (signLabels: string[]) => void;
+  updateCrisisPlan: (
+    patch: Partial<Omit<CrisisPlanState, 'updatedAt'>>,
+  ) => void;
+  rotateCrisisPublicToken: () => { previousToken: string; newToken: string };
+  setCrisisTokenActive: (tokenActive: boolean) => void;
+  restoreDemoCrisisToken: () => void;
   addPreferenceCard: (input: NewPreferenceCardInput) => PreferenceCard;
   updatePreferenceCard: (
     id: string,
@@ -464,6 +472,77 @@ export const useAppStore = create<AppStore>((set, get) => {
           },
         };
       }),
+
+    updateCrisisPlan: (patch) =>
+      persist((prev) => {
+        const nextCrisisPlan: CrisisPlanState = {
+          ...prev.crisisPlan,
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        };
+
+        if (!patch.step1CardIds) {
+          return { crisisPlan: nextCrisisPlan };
+        }
+
+        const selectedIds = new Set(patch.step1CardIds);
+        const allKnownIds = new Set([
+          ...Object.keys(prev.libraryFeedback),
+          ...patch.step1CardIds,
+        ]);
+        const nextFeedback: Record<string, LibraryFeedbackItem> = {
+          ...prev.libraryFeedback,
+        };
+        for (const cardId of allKnownIds) {
+          const current = nextFeedback[cardId] ?? {
+            helpfulCount: 0,
+            contextsHelpful: [],
+            savedInCrisis: false,
+          };
+          nextFeedback[cardId] = {
+            ...current,
+            savedInCrisis: selectedIds.has(cardId),
+          };
+        }
+
+        return {
+          crisisPlan: nextCrisisPlan,
+          libraryFeedback: nextFeedback,
+        };
+      }),
+
+    rotateCrisisPublicToken: () => {
+      const previousToken = get().crisisPlan.publicToken;
+      const newToken = generateShortPublicToken(previousToken);
+      persist((prev) => ({
+        crisisPlan: {
+          ...prev.crisisPlan,
+          publicToken: newToken,
+          tokenActive: true,
+          updatedAt: new Date().toISOString(),
+        },
+      }));
+      return { previousToken, newToken };
+    },
+
+    setCrisisTokenActive: (tokenActive) =>
+      persist((prev) => ({
+        crisisPlan: {
+          ...prev.crisisPlan,
+          tokenActive,
+          updatedAt: new Date().toISOString(),
+        },
+      })),
+
+    restoreDemoCrisisToken: () =>
+      persist((prev) => ({
+        crisisPlan: {
+          ...prev.crisisPlan,
+          publicToken: 'demo',
+          tokenActive: true,
+          updatedAt: new Date().toISOString(),
+        },
+      })),
 
     addPreferenceCard: (input) => {
       const card: PreferenceCard = {
