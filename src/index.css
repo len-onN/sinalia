@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Sinalia Sensory Theme System (WCAG 2.2 AA/AAA + W3C COGA)
+   ========================================================================== */
+
+:root,
+html[data-theme='soft'] {
+  --color-bg: #F7F6F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #ECEAE3;
+  --color-text: #1C2423;
+  --color-text-muted: #435250;
+  --color-primary: #1B5E5A;
+  --color-primary-fg: #FFFFFF;
+  --color-accent: #B4651E;
+  --color-border: #C5CECC;
+  --color-border-strong: #1B5E5A;
+  --color-focus: #0F4C81;
+  --color-danger: #9B1C1C;
+  --color-danger-fg: #FFFFFF;
+  --logo-accent: #D98A3C;
+  --logo-wave: #2B7A75;
+}
+
+html[data-theme='calm_dark'] {
+  --color-bg: #161A1D;
+  --color-surface: #20262B;
+  --color-surface-muted: #2A3238;
+  --color-text: #E7ECEF;
+  --color-text-muted: #B6C2C9;
+  --color-primary: #5AB1AA;
+  --color-primary-fg: #0D1414;
+  --color-accent: #E5A25D;
+  --color-border: #3B464E;
+  --color-border-strong: #5AB1AA;
+  --color-focus: #F6AD55;
+  --color-danger: #F87171;
+  --color-danger-fg: #180808;
+  --logo-accent: #E5A25D;
+  --logo-wave: #7CC7C1;
+}
+
+html[data-theme='high_contrast'] {
+  --color-bg: #000000;
+  --color-surface: #0A0A0A;
+  --color-surface-muted: #141414;
+  --color-text: #FFFFFF;
+  --color-text-muted: #EDEDED;
+  --color-primary: #FFD60A;
+  --color-primary-fg: #000000;
+  --color-accent: #FFD60A;
+  --color-border: #FFFFFF;
+  --color-border-strong: #FFD60A;
+  --color-focus: #FFD60A;
+  --color-danger: #FF6B6B;
+  --color-danger-fg: #000000;
+  --logo-accent: #FFD60A;
+  --logo-wave: #FFFFFF;
+}
+
+/* Typographic Scale in rem (supports 200%-400% browser zoom without overflow) */
+html[data-font-scale='normal'] {
+  font-size: 100%; /* 16px */
+}
+
+html[data-font-scale='large'] {
+  font-size: 115%; /* 18.4px */
+}
+
+html[data-font-scale='xlarge'] {
+  font-size: 130%; /* 20.8px */
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  /* Crisp 3px keyboard focus ring across all interactive elements */
+  *:focus-visible {
+    outline: 3px solid var(--color-focus) !important;
+    outline-offset: 3px !important;
+  }
+
+  /* High contrast reinforced borders */
+  html[data-theme='high_contrast'] .sinalia-card {
+    border-width: 2px;
+    border-color: #FFFFFF;
+  }
+}
+
+/* Respect both OS prefers-reduced-motion and explicit user toggle */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media print {
+  :root,
+  html {
+    --color-bg: #FFFFFF !important;
+    --color-surface: #FFFFFF !important;
+    --color-text: #000000 !important;
+    --color-border: #000000 !important;
+  }
+}
