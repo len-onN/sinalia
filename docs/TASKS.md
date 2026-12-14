@@ -1,0 +1,94 @@
+# Backlog de Execução, Governança de Tokens e Lean Gitflow — Sinalia
+
+> **Janela de Execução:** 12:00 às 23:59 (14/12/2026)  
+> **Meta:** Protótipo Web/PWA 100% navegável, acessível (WCAG 2.2 AA/AAA + W3C COGA), testado e publicado gratuitamente em HTTPS + Pitch Deck + Vídeo Pitch (até 3 min).
+
+---
+
+## 1. Matriz de Governança de Modelos, Raciocínio e Economia de Tokens
+
+Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro High*) sem perder qualidade de engenharia, adotamos **Roteamento Híbrido Controlado**:
+1. **Seleção Manual do Modelo Principal ao abrir cada Chat de Épico** (evita o custo oculto de orquestradores multiagentes amplos que multiplicam o *system prompt* base por vários agentes simultâneos).
+2. **Delegação Interna Seletiva para `Model: "flash"` via `invoke_subagent`**: dentro de cada Épico, o agente principal delega a geração de massas estáticas de texto/JSON (dicionário `pt-BR.json`, catálogo das 8 cartas, 7 templates de cartões) para um subagente `flash`, poupando a janela de contexto e os tokens de saída do modelo principal.
+3. **Teto Estrito de Leitura (`Context Ceiling`)**: cada sessão lê **apenas** a spec modular do seu próprio Épico em `docs/specs/`.
+
+| Fase / Sessão | Modelo Recomendado (Seletor da IDE) | Uso Interno de Subagente (`flash`) | Teto de Leitura (`docs/`) | Branch Git (`Lean Gitflow`) | Horário Alvo |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Fase 0 — Fundação e Arquitetura** | **Carbon (High)** *(concluída)* | Não necessário | PDFs originais (única leitura) | `main` (baseline inicial) | 12:15 – 13:00 |
+| **Épico 1 — Setup, Design System, Store, Shell e Telas 1–4 + 1º Deploy** | **Carbon (Medium / Low)** ou **Pro** | **Sim (`flash`):** gerar `pt-BR.json` base + `alexDemoSeed.ts` | `ARCHITECTURE.md` + `specs/epic-1-shell-and-screens-1-4.md` | `feat/epic-1-shell-onboarding` → `main` | 13:00 – 15:00 |
+| **Épico 2 — Motores Determinísticos (`domain`) + Telas 5, 6 e 7** | **Carbon (Medium / High)** *(lógica JITAI + SVG acessível)* | **Sim (`flash`):** popular textos das 8 cartas × 3 estilos no `pt-BR.json` e `libraryCardsCatalog.ts` | `ARCHITECTURE.md` + `specs/epic-2-ema-and-screens-5-7.md` | `feat/epic-2-ema-library` → `main` | 15:00 – 17:15 |
+| **Épico 3 — Cartões, Crise, Impressão A4, Canvas PNG, QR e Rota Pública (Telas 8–10)** | **Carbon (Medium)** ou **Pro** | **Sim (`flash`):** popular os 7 templates de cartões no `pt-BR.json` e `preferenceTemplates.ts` | `ARCHITECTURE.md` + `specs/epic-3-cards-crisis-screens-8-10.md` | `feat/epic-3-cards-crisis` → `main` | 17:15 – 19:30 |
+| **Épico 4 — Auditoria WCAG 2.2/COGA, Logotipo Final, PWA e Polimento** | **Flash** ou **Carbon (Low / Medium)** | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes | `AGENTS.md` + `LOGBOOK.md` + código em `src/` | `feat/epic-4-a11y-pwa-polish` → `main` | 19:30 – 20:45 |
+| **Fase Final — Roteiro de Vídeo (3 min) & Estrutura do Pitch Deck** | **Carbon (High / Medium)** | Não necessário | `README.md` + `LOGBOOK.md` | `docs/pitch-assets` (opcional) | Paralelo / 20:45 – 23:30 |
+
+---
+
+## 2. Regras do Lean Gitflow e Deploy Contínuo
+
+- **`main`**: branch de produção, sempre com `npm run build` limpo. Conectada à **Vercel** (auto-deploy a cada `git push origin main`).
+- **Fluxo por Épico:**
+  1. `git checkout -b feat/epic-X-...`
+  2. Implementação das tasks do Épico.
+  3. Portão automatizado obrigatório executado pelo agente: `npm run typecheck`, `npm run test` e `npm run build`.
+  4. Atualização de `docs/TASKS.md` e `docs/LOGBOOK.md`.
+  5. Commit semântico (`feat(epic-X): ...`) → `git checkout main` → `git merge --no-ff feat/epic-X-...` → `git push origin main` (atualiza URL pública da Vercel automaticamente).
+
+---
+
+## 3. Detalhamento das Tasks por Épico
+
+### [x] Fase 0 — Fundação, Arquitetura e Governança
+- [x] Configurar `.gitignore` (ignorando `*.pdf` localmente, `node_modules/`, `dist/`, `.vercel/`).
+- [x] Criar `AGENTS.md` na raiz com regras automáticas de workspace (WCAG 2.2, W3C COGA, `useText`, 3 camadas e economia de tokens).
+- [x] Elaborar `README.md` consolidando visão executiva, base científica/normativa, stack e roadmap.
+- [x] Elaborar `docs/ARCHITECTURE.md` com Arquitetura Limpa em 3 camadas, Design Patterns, contratos TypeScript (`sinalia_app_state_v1`), temas sensoriais e diretrizes do logotipo.
+- [x] Modularizar especificações das 10 telas em `docs/specs/epic-1...`, `epic-2...` e `epic-3...`.
+- [x] Estruturar `docs/TASKS.md`, `docs/SESSION_PROMPT.md` e `docs/LOGBOOK.md` e versionar no Git.
+
+---
+
+### [ ] Épico 1 — Fundação de Código, Shell Acessível, Persona Alex, Telas 1–4 e 1º Deploy
+**Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para JSON/Seed  
+**Branch:** `feat/epic-1-shell-onboarding`
+
+- [ ] **T1.1 — Scaffolding & Deploy Config:** Inicializar projeto Vite + React + TypeScript + Tailwind CSS + `zustand` + `react-router-dom` + `lucide-react` + `qrcode.react` + `vitest`. Criar `vercel.json` e `public/_redirects`.
+- [ ] **T1.2 — Domínio Base & Persistência:** Implementar `src/domain/entities/AppState.ts`, `IStateRepository` + `LocalStorageRepository` (`sinalia_app_state_v1`), `LexiconResolver` (`useText`) e seed completo da Persona Demonstrativa **Alex** (`alexDemoSeed.ts`) + estrutura base de `pt-BR.json`.
+- [ ] **T1.3 — Temas Sensoriais, Marca & Primitivos A11y:** Configurar variáveis CSS dos 3 temas (`soft`, `high_contrast`, `calm_dark`), escala `rem` (`100% / 115% / 130%`), `reducedMotion`, `<SinaliaLogo />` (SVG vetorial + `public/favicon.svg`), `SkipLink`, `LiveAnnouncer`, `FocusTrapModal`, `SegmentedScale` (zero slider), `SelectableChip` (borda + `✓` + `aria-checked`) e `AppShell` responsivo (Bottom Nav `<768px` / Sidebar `>=768px`, zero menu hambúrguer) + rotas placeholder para Telas 5–10.
+- [ ] **T1.4 — Telas 1 a 4:** Implementar integralmente `AuthView` (`/entrar`), `OnboardingView` (`/inicio`), `HomeView` (`/`) e `SettingsGuideView` (`/ajustes` com Guia Multimodal `#guia`, exportação JSON, restauração da Persona Alex e modal seguro de limpeza).
+- [ ] **T1.5 — Portão de Qualidade & 1º Deploy:** Validar `typecheck` + `build`, commitar, fazer merge na `main` e conectar repositório na **Vercel** para já obter a URL HTTPS pública oficial.
+
+---
+
+### [ ] Épico 2 — Núcleo Longitudinal, Motor Determinístico JITAI e Biblioteca Segura (Telas 5–7)
+**Modelo sugerido:** `Carbon (Medium / High)` + subagente `flash` para catálogo textual das 8 cartas  
+**Branch:** `feat/epic-2-ema-library`
+
+- [ ] **T2.1 — Motores de Domínio & Testes Unitários (Vitest):** Implementar `JitaiEngine` (Specification/Strategy para as 6 classes + travas de segurança e explicabilidade), `HistoryAnalyzer` (coocorrências, sinais frequentes, sequência de desgaste acumulado sem falsos positivos) e `SummaryBuilder` (resumo `.txt` exato para consulta), com suíte de testes Vitest.
+- [ ] **T2.2 — Catálogo das 8 Cartas & Áudio Adapter:** Popular `libraryCardsCatalog.ts` + chaves `biblioteca.*` nos 3 estilos comunicacionais e implementar `AudioRecorderAdapter` (`MediaRecorder` até 60s + fallback demonstrativo seguro).
+- [ ] **T2.3 — Tela 5 (`/checkin`):** Implementar os 3 modos unificados (`Relâmpago 10s`, `Corpo & Ambiente`, `Energia & Esforço Social`), opção de 1ª classe para alexitimia (`Não consigo identificar agora`), diário texto/voz, selo de precisão, edição retroativa (`?edit=<id>`) e painel pós-registro JITAI com botão de silêncio sem culpa.
+- [ ] **T2.4 — Tela 6 (`/historico`):** Implementar micro-cartão JiT, filtros (`7d / 14d / Todos`), alternância 1 toque entre `LongitudinalSvgChart` (lacunas neutras em dias vazios, linha + barras tracejadas) e `LongitudinalHtmlTable` semântica, síntese descritiva, faixa fixa de ressalva, cópia/download `.txt` e Timeline com `Editar` e `Excluir` + `Desfazer (5s)`.
+- [ ] **T2.5 — Tela 7 (`/biblioteca`):** Implementar micro-cartão JiT, banner de filtro vindo do Check-in, chips de contexto, busca, troca instantânea dos 3 estilos comunicacionais, redirecionamento de estados paralelos com transferência de foco para o `<h3>` de destino, bloco fixo `"E se eu testei e piorou?"` e avaliação pós-uso + salvar no Plano de Crise.
+- [ ] **T2.6 — Portão de Qualidade + 1º Checkpoint Humano:** Validar `typecheck` + `test` + `build`, merge na `main` e revisão visual rápida (10 min).
+
+---
+
+### [ ] Épico 3 — Cartões Cotidianos, Plano de Crise, 5 Camadas de Contingência e QR Público (Telas 8–10)
+**Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para os 7 templates  
+**Branch:** `feat/epic-3-cards-crisis`
+
+- [ ] **T3.1 — Domínio de Cartões & Templates:** Implementar `CardMessageBuilder` (combinação de tom `cordial | direto` + abertura opcional de autismo + chips) com testes unitários e popular os 7 modelos sugeridos.
+- [ ] **T3.2 — Tela 8 (`/cartoes`):** Implementar `Meus Cartões` (Copiar, Compartilhar via `navigator.share`, Fixar na Home, Duplicar, Editar, Excluir + Desfazer), grade dos 7 Modelos + Criar do zero, Construtor em 4 blocos com prévia 100% editável e **Modo Balcão** tela cheia (`>= 7:1`, `Esc` devolvendo foco).
+- [ ] **T3.3 — Tela 9 Aba 1 (`/crise` — `Crise Agora`):** Ocultação de navegação secundária, contraste AAA `>= 7:1`, alvos `>= 56×56 px`, barra superior fixa com salto direto para Emergência, Degrau 1 (cartões favoritos em estilo curto + `CalmVisualTimer` silencioso de 3 min), Degrau 2 (WhatsApp/Share 1 toque + `tel:`) e Degrau 3 (`SAMU 192`, `Bombeiros 193`, `CVV 188` voz e chat texto, busca UPA/CAPS com nota sensorial).
+- [ ] **T3.4 — Tela 9 Aba 2 (`Montar na Calma` + 5 Camadas de Contingência):** Configuração modular com salvamento parcial, sugestão automática de sinais de alerta, `CrisisPrintSheetA4` (`@media print` com Cartão Rígido Frente/Verso + Folheto Dobrável "sanfoninha" com quadro `SIM / NÃO / PRECISO SAIR / ÁGUA`), `LockScreenExporter` (Canvas PNG `1080×1920`), `OfflineCrisisFullscreen` (com 3 botões interativos `SIM / NÃO / PRECISO SAIR DAQUI` em `aria-live="assertive"`), QR Code `qrcode.react` baixa densidade (nível `M`) e revogação de token em 1 clique.
+- [ ] **T3.5 — Tela 10 (`/crise/demo` e `/crise/:token`):** Implementar página pública ultraleve e 100% isolada (zero menu, zero acesso a histórico/diário), blocos *Low-Arousal*, discagem rápida + telefone por extenso e estado calmo de token revogado.
+- [ ] **T3.6 — Portão de Qualidade:** Validar `typecheck` + `test` + `build` e merge na `main` (auto-deploy Vercel para teste real do QR Code).
+
+---
+
+### [ ] Épico 4 — Auditoria WCAG 2.2 / W3C COGA, Identidade Final, PWA Offline e Polimento do Vídeo
+**Modelo sugerido:** `Flash` ou `Carbon (Low / Medium)`  
+**Branch:** `feat/epic-4-a11y-pwa-polish`
+
+- [ ] **T4.1 — Integração do Logotipo Definitivo & Manifesto PWA:** Integrar arte final do logotipo Sinalia (SVG + ícones `180/192/512px`) e configurar `manifest.webmanifest` / cache offline básico para funcionamento real sem internet.
+- [ ] **T4.2 — Auditoria Pente-Fino de Acessibilidade e Textos:** Conferir hierarquia de `<h1>`–`<h3>` nas 10 rotas, navegação integral por `Tab`/`Shift+Tab`/`Esc`, zero strings hardcoded fora de `pt-BR.json`, zoom `200%` sem scroll horizontal em viewport `360px` e layout de impressão `@media print`.
+- [ ] **T4.3 — Ensaio do "Caminho Feliz" do Pitch + Deploy Final:** Validar o fluxo completo da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code por câmera de celular real).

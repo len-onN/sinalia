@@ -1,0 +1,36 @@
+# Documentos PDF de concepção (mantidos localmente durante o desenvolvimento)
+*.pdf
+
+# Dependências
+node_modules/
+
+# Build e distribuição
+dist/
+dist-ssr/
+*.local
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Plataformas de deploy
+.vercel/
+.wrangler/
+.netlify/
+
+# Logs e cobertura de testes
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+
+# Editores e Sistema Operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
