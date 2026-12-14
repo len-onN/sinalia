@@ -59,16 +59,16 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 
 ---
 
-### [ ] Épico 2 — Núcleo Longitudinal, Motor Determinístico JITAI e Biblioteca Segura (Telas 5–7)
+### [x] Épico 2 — Núcleo Longitudinal, Motor Determinístico JITAI e Biblioteca Segura (Telas 5–7)
 **Modelo sugerido:** `Carbon (Medium / High)` + subagente `flash` para catálogo textual das 8 cartas  
 **Branch:** `feat/epic-2-ema-library`
 
-- [ ] **T2.1 — Motores de Domínio & Testes Unitários (Vitest):** Implementar `JitaiEngine` (Specification/Strategy para as 6 classes + travas de segurança e explicabilidade), `HistoryAnalyzer` (coocorrências, sinais frequentes, sequência de desgaste acumulado sem falsos positivos) e `SummaryBuilder` (resumo `.txt` exato para consulta), com suíte de testes Vitest.
-- [ ] **T2.2 — Catálogo das 8 Cartas & Áudio Adapter:** Popular `libraryCardsCatalog.ts` + chaves `biblioteca.*` nos 3 estilos comunicacionais e implementar `AudioRecorderAdapter` (`MediaRecorder` até 60s + fallback demonstrativo seguro).
-- [ ] **T2.3 — Tela 5 (`/checkin`):** Implementar os 3 modos unificados (`Relâmpago 10s`, `Corpo & Ambiente`, `Energia & Esforço Social`), opção de 1ª classe para alexitimia (`Não consigo identificar agora`), diário texto/voz, selo de precisão, edição retroativa (`?edit=<id>`) e painel pós-registro JITAI com botão de silêncio sem culpa.
-- [ ] **T2.4 — Tela 6 (`/historico`):** Implementar micro-cartão JiT, filtros (`7d / 14d / Todos`), alternância 1 toque entre `LongitudinalSvgChart` (lacunas neutras em dias vazios, linha + barras tracejadas) e `LongitudinalHtmlTable` semântica, síntese descritiva, faixa fixa de ressalva, cópia/download `.txt` e Timeline com `Editar` e `Excluir` + `Desfazer (5s)`.
-- [ ] **T2.5 — Tela 7 (`/biblioteca`):** Implementar micro-cartão JiT, banner de filtro vindo do Check-in, chips de contexto, busca, troca instantânea dos 3 estilos comunicacionais, redirecionamento de estados paralelos com transferência de foco para o `<h3>` de destino, bloco fixo `"E se eu testei e piorou?"` e avaliação pós-uso + salvar no Plano de Crise.
-- [ ] **T2.6 — Portão de Qualidade + 1º Checkpoint Humano:** Validar `typecheck` + `test` + `build`, merge na `main` e revisão visual rápida (10 min).
+- [x] **T2.1 — Motores de Domínio & Testes Unitários (Vitest):** Implementar `JitaiEngine` (Specification/Strategy para as 6 classes + travas de segurança e explicabilidade), `HistoryAnalyzer` (coocorrências, sinais frequentes, sequência de desgaste acumulado sem falsos positivos) e `SummaryBuilder` (resumo `.txt` exato para consulta), com suíte de testes Vitest.
+- [x] **T2.2 — Catálogo das 8 Cartas & Áudio Adapter:** Popular `libraryCardsCatalog.ts` + chaves `biblioteca.*` nos 3 estilos comunicacionais e implementar `AudioRecorderAdapter` (`MediaRecorder` até 60s + fallback demonstrativo seguro).
+- [x] **T2.3 — Tela 5 (`/checkin`):** Implementar os 3 modos unificados (`Relâmpago 10s`, `Corpo & Ambiente`, `Energia & Esforço Social`), opção de 1ª classe para alexitimia (`Não consigo identificar agora`), diário texto/voz, selo de precisão, edição retroativa (`?edit=<id>`) e painel pós-registro JITAI com botão de silêncio sem culpa.
+- [x] **T2.4 — Tela 6 (`/historico`):** Implementar micro-cartão JiT, filtros (`7d / 14d / Todos`), alternância 1 toque entre `LongitudinalSvgChart` (lacunas neutras em dias vazios, linha + barras tracejadas) e `LongitudinalHtmlTable` semântica, síntese descritiva, faixa fixa de ressalva, cópia/download `.txt` e Timeline com `Editar` e `Excluir` + `Desfazer (5s)`.
+- [x] **T2.5 — Tela 7 (`/biblioteca`):** Implementar micro-cartão JiT, banner de filtro vindo do Check-in, chips de contexto, busca, troca instantânea dos 3 estilos comunicacionais, redirecionamento de estados paralelos com transferência de foco para o `<h3>` de destino, bloco fixo `"E se eu testei e piorou?"` e avaliação pós-uso + salvar no Plano de Crise.
+- [x] **T2.6 — Portão de Qualidade + 1º Checkpoint Humano:** Validar `typecheck` + `test` + `build`, merge na `main` e revisão visual rápida (10 min).
 
 ---
 

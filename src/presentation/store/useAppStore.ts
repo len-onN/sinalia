@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import type {
   CheckinMode,
+  CheckinRecord,
   CommunicationStyle,
   FontSizeScale,
+  LibraryFeedbackItem,
+  LibraryRating,
   NeedCardId,
   SafeWindow,
   SinaliaAppState,
@@ -32,6 +35,29 @@ function computeRecommendedCheckinMode(selectedNeeds: NeedCardId[]): CheckinMode
   return 'corpo_ambiente';
 }
 
+function sortCheckinsNewestFirst(items: readonly CheckinRecord[]): CheckinRecord[] {
+  return [...items].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+  );
+}
+
+export interface NewCheckinInput {
+  id?: string;
+  timestamp: string;
+  mode: CheckinMode;
+  energia?: 1 | 2 | 3 | 4 | 5;
+  cargaSensorial?: 1 | 2 | 3 | 4 | 5;
+  sinaisCorporais: string[];
+  contexto: string[];
+  esforcoMasking?: 0 | 1 | 2 | 3 | 4;
+  estadoResposta?: CheckinRecord['estadoResposta'];
+  recuperacao?: CheckinRecord['recuperacao'];
+  rotuloOpcional?: string[];
+  notaTexto?: string;
+  notaAudioUrl?: string;
+  seloPrecisao: CheckinRecord['seloPrecisao'];
+}
+
 export interface AppStore extends SinaliaAppState {
   enterOfflineMode: (sharedDevice?: boolean) => void;
   enterSimulatedAccount: (payload: {
@@ -56,13 +82,31 @@ export interface AppStore extends SinaliaAppState {
   setPauseMode: (active: boolean) => void;
   setRemindersEnabled: (enabled: boolean) => void;
   updateSafeWindow: (index: number, windowValue: SafeWindow) => void;
+  addCheckin: (input: NewCheckinInput) => CheckinRecord;
+  updateCheckin: (
+    id: string,
+    patch: Omit<NewCheckinInput, 'id' | 'seloPrecisao'> & {
+      seloPrecisao?: CheckinRecord['seloPrecisao'];
+    },
+  ) => CheckinRecord | undefined;
+  deleteCheckin: (id: string) => CheckinRecord | undefined;
+  restoreCheckin: (record: CheckinRecord) => void;
+  dismissHistoricoHint: () => void;
+  dismissBibliotecaHint: () => void;
+  rateLibraryCard: (
+    cardId: string,
+    rating: LibraryRating,
+    contextTag?: string,
+  ) => void;
+  toggleCardInCrisisPlan: (cardId: string) => boolean;
+  mergeCrisisWarningSigns: (signLabels: string[]) => void;
   resetSeenHints: () => void;
   restoreDemoPersona: () => void;
   clearAllLocalData: () => void;
   touchActivity: () => void;
 }
 
-export const useAppStore = create<AppStore>((set) => {
+export const useAppStore = create<AppStore>((set, get) => {
   const persist = (updater: (prev: AppStore) => Partial<SinaliaAppState>) => {
     set((prev) => {
       const patch = updater(prev);
@@ -220,6 +264,184 @@ export const useAppStore = create<AppStore>((set) => {
           preferences: {
             ...prev.preferences,
             safeWindows: nextWindows,
+          },
+        };
+      }),
+
+    addCheckin: (input) => {
+      const record: CheckinRecord = {
+        ...input,
+        id:
+          input.id ??
+          `chk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      };
+      persist((prev) => ({
+        checkins: sortCheckinsNewestFirst([record, ...prev.checkins]),
+        session: {
+          ...prev.session,
+          lastActiveAt: new Date().toISOString(),
+        },
+      }));
+      return record;
+    },
+
+    updateCheckin: (id, patch) => {
+      const existing = get().checkins.find((c) => c.id === id);
+      if (!existing) {
+        return undefined;
+      }
+      const updated: CheckinRecord = {
+        id: existing.id,
+        timestamp: patch.timestamp,
+        mode: patch.mode,
+        energia: patch.energia,
+        cargaSensorial: patch.cargaSensorial,
+        sinaisCorporais: patch.sinaisCorporais,
+        contexto: patch.contexto,
+        esforcoMasking: patch.esforcoMasking,
+        estadoResposta: patch.estadoResposta,
+        recuperacao: patch.recuperacao,
+        rotuloOpcional: patch.rotuloOpcional,
+        notaTexto: patch.notaTexto,
+        notaAudioUrl: patch.notaAudioUrl,
+        seloPrecisao: 'ajustado',
+      };
+      persist((prev) => ({
+        checkins: sortCheckinsNewestFirst(
+          prev.checkins.map((c) => (c.id === id ? updated : c)),
+        ),
+        session: {
+          ...prev.session,
+          lastActiveAt: new Date().toISOString(),
+        },
+      }));
+      return updated;
+    },
+
+    deleteCheckin: (id) => {
+      const target = get().checkins.find((c) => c.id === id);
+      if (!target) {
+        return undefined;
+      }
+      persist((prev) => ({
+        checkins: prev.checkins.filter((c) => c.id !== id),
+      }));
+      return target;
+    },
+
+    restoreCheckin: (record) =>
+      persist((prev) => {
+        if (prev.checkins.some((c) => c.id === record.id)) {
+          return {};
+        }
+        return {
+          checkins: sortCheckinsNewestFirst([record, ...prev.checkins]),
+        };
+      }),
+
+    dismissHistoricoHint: () =>
+      persist((prev) => ({
+        seenHints: {
+          ...prev.seenHints,
+          historicoHintDismissed: true,
+        },
+      })),
+
+    dismissBibliotecaHint: () =>
+      persist((prev) => ({
+        seenHints: {
+          ...prev.seenHints,
+          bibliotecaHintDismissed: true,
+        },
+      })),
+
+    rateLibraryCard: (cardId, rating, contextTag) =>
+      persist((prev) => {
+        const current: LibraryFeedbackItem = prev.libraryFeedback[cardId] ?? {
+          helpfulCount: 0,
+          contextsHelpful: [],
+          savedInCrisis: prev.crisisPlan.step1CardIds.includes(cardId),
+        };
+
+        let nextHelpfulCount = current.helpfulCount;
+        if (rating === 'ajudou' && current.rating !== 'ajudou') {
+          nextHelpfulCount += 1;
+        } else if (rating !== 'ajudou' && current.rating === 'ajudou') {
+          nextHelpfulCount = Math.max(0, nextHelpfulCount - 1);
+        }
+
+        const nextContexts =
+          rating === 'ajudou' &&
+          contextTag &&
+          !current.contextsHelpful.includes(contextTag)
+            ? [...current.contextsHelpful, contextTag]
+            : current.contextsHelpful;
+
+        return {
+          libraryFeedback: {
+            ...prev.libraryFeedback,
+            [cardId]: {
+              ...current,
+              rating,
+              helpfulCount: nextHelpfulCount,
+              contextsHelpful: nextContexts,
+            },
+          },
+        };
+      }),
+
+    toggleCardInCrisisPlan: (cardId) => {
+      const currentlyInPlan = get().crisisPlan.step1CardIds.includes(cardId);
+      const nextSaved = !currentlyInPlan;
+
+      persist((prev) => {
+        const nextStep1Ids = nextSaved
+          ? [...prev.crisisPlan.step1CardIds, cardId]
+          : prev.crisisPlan.step1CardIds.filter((id) => id !== cardId);
+
+        const currentFeedback: LibraryFeedbackItem = prev.libraryFeedback[
+          cardId
+        ] ?? {
+          helpfulCount: 0,
+          contextsHelpful: [],
+          savedInCrisis: false,
+        };
+
+        return {
+          crisisPlan: {
+            ...prev.crisisPlan,
+            step1CardIds: nextStep1Ids,
+            updatedAt: new Date().toISOString(),
+          },
+          libraryFeedback: {
+            ...prev.libraryFeedback,
+            [cardId]: {
+              ...currentFeedback,
+              savedInCrisis: nextSaved,
+            },
+          },
+        };
+      });
+
+      return nextSaved;
+    },
+
+    mergeCrisisWarningSigns: (signLabels) =>
+      persist((prev) => {
+        const existing = new Set(prev.crisisPlan.warningSigns);
+        const merged = [...prev.crisisPlan.warningSigns];
+        for (const label of signLabels) {
+          const trimmed = label.trim();
+          if (trimmed && !existing.has(trimmed)) {
+            existing.add(trimmed);
+            merged.push(trimmed);
+          }
+        }
+        return {
+          crisisPlan: {
+            ...prev.crisisPlan,
+            warningSigns: merged,
+            updatedAt: new Date().toISOString(),
           },
         };
       }),
