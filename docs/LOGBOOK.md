@@ -56,3 +56,29 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 
 ### Handoff para a Próxima Sessão (Épico 2)
 - **Próximo passo imediato:** Executar o **Épico 2** (`feat/epic-2-ema-library`) lendo apenas `docs/ARCHITECTURE.md`, `docs/LOGBOOK.md` e `docs/specs/epic-2-ema-and-screens-5-7.md` para implementar `JitaiEngine`, `HistoryAnalyzer`, `SummaryBuilder`, `AudioRecorderAdapter` e as Telas 5 (`/checkin`), 6 (`/historico`) e 7 (`/biblioteca`).
+
+---
+
+## [2026-12-14 14:18] Épico 2 — Núcleo Longitudinal, Motor JITAI e Biblioteca Segura (Telas 5–7)
+
+- **Status:** Concluído (`100%` — T2.1 a T2.6)
+- **Branch:** `feat/epic-2-ema-library` → merge `--no-ff` na `main`
+- **Modelo utilizado:** Gemini 4 Carbon (High) + Subagente `flash` (`libraryCardsCatalog.ts` + 8 cartas × 3 estilos em `pt-BR.json`)
+
+### Entregas Realizadas
+1. **Motores Determinísticos de Domínio & Testes Unitários (T2.1):**
+   - `JitaiEngine` (`src/domain/services/JitaiEngine.ts`): avaliação determinística das 6 classes fisiológicas/sensoriais com travas globais de segurança (ocultação de `card-2` sem pia em `transporte`/`sem_espaco_privado`, bloqueio de esforço motor `card-3`/`card-6` em bateria crítica, bloqueio de silêncio fechado `card-5` em ruminação, adaptação automática para estilo `direto` em carga sensorial `>= 4`, nota calma de desgaste acumulado e priorização explicável de cartas marcadas como `Ajudou`).
+   - `HistoryAnalyzer` (`src/domain/services/HistoryAnalyzer.ts`): agregação diária com lacunas neutras (`null` em dias sem registro, jamais queda para zero), top sinais corporais (excluindo meta-opções como `nao_identifico`), coocorrência sinal × contexto com trava anti-falso-positivo (`count >= 2`) e cálculo de sequência consecutiva de desgaste acumulado com guarda temporal de 72h.
+   - `SummaryBuilder` (`src/domain/services/SummaryBuilder.ts`): geração literal em 8 linhas do Resumo Estruturado para Consulta (`.txt`).
+   - Suíte Vitest expandida para 5 arquivos / 15 testes (`JitaiEngine.test.ts`, `HistoryAnalyzer.test.ts`, `SummaryBuilder.test.ts`, `libraryCardsCatalog.test.ts`, `alexDemoSeed.test.ts`).
+2. **Catálogo das 8 Cartas, Léxico Externalizado & Áudio (T2.2):**
+   - `LibraryCard.ts` + `libraryCardsCatalog.ts` populado via subagente `flash` junto às chaves literais das 8 cartas × 3 estilos (`direto`, `tecnico`, `tatil`), durações, indicações, contraindicações, estados paralelos e bloco universal `"E se eu testei e piorou?"` em `pt-BR.json`.
+   - `AudioRecorderAdapter` (`src/infrastructure/audio/AudioRecorderAdapter.ts`): gravação via `MediaRecorder` até 60s persistida em Data URL + gerador offline de WAV suave (`createDemoVoiceNoteDataUrl`) como fallback demonstrativo explícito.
+3. **Telas 5, 6 e 7 Completas e Acessíveis (T2.3 a T2.5):**
+   - `CheckinView` (`/checkin`): 3 modos unificados (`Relâmpago 10s`, `Corpo & Ambiente`, `Energia & Esforço Social`), zero sliders (`SegmentedScale` + `SelectableChip`), tratamento de 1ª classe para alexitimia (`Não consigo identificar agora` suprimindo o bloco de nomear estado), diário multimodal texto/voz com fallback de protótipo, selo de precisão + edição retroativa (`?edit=<id>` → `ajustado`), validação gentil e painel pós-registro JITAI com transferência de foco e botão de igual peso visual `"Agora não — só voltar ao início"`.
+   - `HistoryView` (`/historico`): micro-cartão *Just-in-Time*, faixa fixa sempre visível de ressalva clínica, filtros `7d / 14d / Todos`, alternância 1 toque entre `LongitudinalSvgChart` (linha com quebra neutra em dias em branco + barras tracejadas/hachuradas) e `LongitudinalHtmlTable` (`<caption>` + `<th scope="col">`), síntese de padrões com integração direta para `crisisPlan.warningSigns` (`/crise?aba=montar`), cópia/download `.txt` e Timeline em cartões com `Editar` e `Excluir` + barra `Desfazer` (5s).
+   - `LibraryView` (`/biblioteca`): micro-cartão *Just-in-Time*, banner vindo do Check-in, filtros por contexto (`Todas (8)`, `Em público`, `Trabalho`, `Em casa`, `Baixa energia`, `Marquei "Ajudou"`), busca normalizada sem acentos, seletor ao vivo dos 3 estilos comunicacionais, ordenação explicável, bloco universal `"E se eu testei e piorou?"`, redirecionamento de estados paralelos limpando filtros bloqueantes e movendo foco para o `<h3>` de destino, avaliação pós-uso e toggle `Salvar no meu Plano de Crise`.
+4. **Validação (T2.6):** `npm run typecheck`, `npm run test` (15/15) e `npm run build` aprovados `100%`.
+
+### Handoff para a Próxima Sessão (Épico 3)
+- **Próximo passo imediato:** Executar o **Épico 3** (`feat/epic-3-cards-crisis`) lendo apenas `docs/ARCHITECTURE.md`, `docs/LOGBOOK.md` e `docs/specs/epic-3-cards-crisis-screens-8-10.md` para implementar `CardMessageBuilder`, os 7 templates de Cartões de Preferências, `PreferenceCardsView` (`/cartoes` + Modo Balcão), `CrisisView` (`/crise` — `Crise Agora` + `Montar na Calma` + Folha A4 `@media print` + `LockScreenCanvasExporter` PNG + QR Code) e `PublicCrisisView` (`/crise/demo` e `/crise/:token`).
