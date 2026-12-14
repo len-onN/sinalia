@@ -68,12 +68,13 @@ export const CrisisPrintSheetA4: React.FC<CrisisPrintSheetA4Props> = ({
           {t('crisis.print.card_section_title')}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4">
           {/* FRENTE */}
           <div className="border-2 border-dashed border-black rounded-xl p-3.5 bg-white text-black flex flex-col justify-between space-y-2">
             <div className="space-y-1.5">
               <p className="text-[0.7rem] font-bold uppercase tracking-wider text-black">
-                ✂ {t('crisis.print.card_front_label')}
+                <span aria-hidden="true">✂ </span>
+                {t('crisis.print.card_front_label')}
               </p>
               <div className="border-2 border-black bg-black text-white px-2.5 py-1 rounded">
                 <p className="text-xs font-extrabold tracking-wide">
@@ -125,7 +126,8 @@ export const CrisisPrintSheetA4: React.FC<CrisisPrintSheetA4Props> = ({
           {/* VERSO */}
           <div className="border-2 border-dashed border-black rounded-xl p-3.5 bg-white text-black flex flex-col justify-between space-y-2">
             <p className="text-[0.7rem] font-bold uppercase tracking-wider text-black">
-              ✂ {t('crisis.print.card_back_label')}
+              <span aria-hidden="true">✂ </span>
+              {t('crisis.print.card_back_label')}
             </p>
 
             <div className="flex items-center gap-3">
@@ -171,13 +173,14 @@ export const CrisisPrintSheetA4: React.FC<CrisisPrintSheetA4Props> = ({
             {t('crisis.print.booklet_section_title')}
           </p>
           <p className="text-xs font-semibold text-black">
-            ✂ {t('crisis.print.fold_hint')}
+            <span aria-hidden="true">✂ </span>
+            {t('crisis.print.fold_hint')}
           </p>
         </div>
 
-        <div className="border-2 border-black rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-white text-black">
+        <div className="border-2 border-black rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 bg-white text-black">
           {/* Painel 1: Acolhimento + O que Ajuda */}
-          <div className="p-3 border-b-2 sm:border-b-2 lg:border-b-0 sm:border-r-2 border-dashed border-black space-y-2">
+          <div className="p-3 border-b-2 sm:border-b-2 lg:border-b-0 print:border-b-0 sm:border-r-2 print:border-r-2 border-dashed border-black space-y-2">
             <p className="text-xs font-extrabold uppercase border-b border-black pb-1 text-black">
               {t('crisis.print.panel1_title')}
             </p>
@@ -195,7 +198,7 @@ export const CrisisPrintSheetA4: React.FC<CrisisPrintSheetA4Props> = ({
           </div>
 
           {/* Painel 2: O que Evitar + Contato */}
-          <div className="p-3 border-b-2 lg:border-b-0 lg:border-r-2 border-dashed border-black space-y-2">
+          <div className="p-3 border-b-2 lg:border-b-0 print:border-b-0 lg:border-r-2 print:border-r-2 border-dashed border-black space-y-2">
             <p className="text-xs font-extrabold uppercase border-b border-black pb-1 text-black">
               {t('crisis.print.panel2_title')}
             </p>
@@ -230,7 +233,7 @@ export const CrisisPrintSheetA4: React.FC<CrisisPrintSheetA4Props> = ({
           </div>
 
           {/* Painel 3: Alertas Médicos + Critério SAMU 192 */}
-          <div className="p-3 border-b-2 sm:border-b-0 sm:border-r-2 border-dashed border-black space-y-2">
+          <div className="p-3 border-b-2 sm:border-b-0 print:border-b-0 sm:border-r-2 print:border-r-2 border-dashed border-black space-y-2">
             <p className="text-xs font-extrabold uppercase border-b border-black pb-1 text-black">
               {t('crisis.print.panel3_title')}
             </p>

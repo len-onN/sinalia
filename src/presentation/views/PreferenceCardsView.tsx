@@ -528,17 +528,17 @@ export const PreferenceCardsView: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {preferenceCards.map((card) => {
               const isCopied = copiedCardId === card.id;
               return (
                 <article
                   key={card.id}
-                  className="sinalia-card rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 shadow-sm"
+                  className="sinalia-card min-w-0 rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4 shadow-sm"
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-3 min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="text-lg font-bold text-text leading-snug">
+                      <h3 className="text-lg font-bold text-text leading-snug break-words min-w-0">
                         {card.titulo}
                       </h3>
                       <span className="px-2.5 py-1 rounded-full border border-border bg-surface-muted text-xs font-semibold text-text">
@@ -574,11 +574,11 @@ export const PreferenceCardsView: React.FC = () => {
 
                   <div className="space-y-2.5 pt-1">
                     {/* Ações primárias (>= 48px, ícone + texto) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-2">
                       <button
                         type="button"
                         onClick={() => void handleCopyCard(card)}
-                        className={`min-h-[3rem] px-3 py-2.5 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 ${
+                        className={`min-h-[3rem] px-3 py-2.5 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 text-center ${
                           isCopied
                             ? 'border-2 border-border-strong bg-primary text-primary-fg'
                             : 'bg-primary text-primary-fg hover:opacity-95'
@@ -589,7 +589,7 @@ export const PreferenceCardsView: React.FC = () => {
                         ) : (
                           <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
                         )}
-                        <span>
+                        <span className="break-words">
                           {isCopied
                             ? t('cards.action_copied')
                             : t('cards.action_copy')}
@@ -599,19 +599,19 @@ export const PreferenceCardsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleShareCard(card)}
-                        className="min-h-[3rem] px-3 py-2.5 rounded-xl border border-border-strong bg-surface text-text font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-surface-muted"
+                        className="min-h-[3rem] px-3 py-2.5 rounded-xl border border-border-strong bg-surface text-text font-semibold text-sm inline-flex items-center justify-center gap-2 text-center hover:bg-surface-muted"
                       >
                         <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{t('cards.action_share')}</span>
+                        <span className="break-words">{t('cards.action_share')}</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setCounterModalCard(card)}
-                        className="min-h-[3rem] px-3 py-2.5 rounded-xl border-2 border-border-strong bg-surface text-text font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-surface-muted"
+                        className="min-h-[3rem] px-3 py-2.5 rounded-xl border-2 border-border-strong bg-surface text-text font-semibold text-sm inline-flex items-center justify-center gap-2 text-center hover:bg-surface-muted"
                       >
                         <Maximize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{t('cards.action_show_screen')}</span>
+                        <span className="break-words">{t('cards.action_show_screen')}</span>
                       </button>
                     </div>
 
@@ -709,8 +709,8 @@ export const PreferenceCardsView: React.FC = () => {
                 {t('cards.builder_block1_title')}
               </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="md:col-span-2 space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-2 space-y-1.5">
                   <label
                     htmlFor={nameInputId}
                     className="block text-sm font-semibold text-text"
@@ -817,7 +817,7 @@ export const PreferenceCardsView: React.FC = () => {
                         }
                       }}
                       placeholder={t('cards.builder_custom_placeholder')}
-                      className="flex-1 min-h-[3rem] px-3.5 py-2 rounded-xl border border-border bg-bg text-text text-base"
+                      className="flex-1 min-w-0 min-h-[3rem] px-3.5 py-2 rounded-xl border border-border bg-bg text-text text-base"
                     />
                     <button
                       type="button"
@@ -869,7 +869,7 @@ export const PreferenceCardsView: React.FC = () => {
                         }
                       }}
                       placeholder={t('cards.builder_custom_placeholder')}
-                      className="flex-1 min-h-[3rem] px-3.5 py-2 rounded-xl border border-border bg-bg text-text text-base"
+                      className="flex-1 min-w-0 min-h-[3rem] px-3.5 py-2 rounded-xl border border-border bg-bg text-text text-base"
                     />
                     <button
                       type="button"
@@ -1118,15 +1118,15 @@ export const PreferenceCardsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {PREFERENCE_CARD_TEMPLATES.map((template) => (
             <article
               key={template.id}
-              className="sinalia-card rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4"
+              className="sinalia-card min-w-0 rounded-2xl border border-border bg-surface p-5 flex flex-col justify-between gap-4"
             >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-lg font-bold text-text">
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-lg font-bold text-text break-words min-w-0">
                     {t(template.titleKey)}
                   </h3>
                   <span className="px-2.5 py-1 rounded-full border border-border bg-surface-muted text-xs font-semibold text-text shrink-0">

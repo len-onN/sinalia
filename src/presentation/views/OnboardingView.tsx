@@ -168,7 +168,7 @@ export const OnboardingView: React.FC = () => {
           options={styleOptions}
           value={communicationStyle}
           onChange={setCommunicationStyle}
-          columnsClassName="grid-cols-1 md:grid-cols-3"
+          columnsClassName="grid-cols-1 lg:grid-cols-3"
         />
       </section>
 

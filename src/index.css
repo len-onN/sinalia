@@ -91,6 +91,11 @@ html[data-font-scale='xlarge'] {
     overflow-x: clip;
   }
 
+  /* Prevent native browser min-width: min-content on <fieldset> from overflowing CSS Grid/Flex cards */
+  fieldset {
+    min-width: 0;
+  }
+
   /* Crisp 3px keyboard focus ring across all interactive elements */
   *:focus-visible {
     outline: 3px solid var(--color-focus) !important;

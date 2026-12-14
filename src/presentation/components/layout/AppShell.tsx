@@ -78,7 +78,7 @@ export const AppShell: React.FC = () => {
       <SkipLink />
 
       {/* Mobile Top Header (< 768px) — Zero Hamburger Menu */}
-      <header className="md:hidden sticky top-0 z-30 bg-surface border-b border-border px-3 py-2.5 flex items-center justify-between gap-2">
+      <header className="md:hidden sticky top-0 z-30 bg-surface border-b border-border px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/"
           className="inline-flex items-center min-h-[3rem] px-1 rounded-lg"
@@ -86,7 +86,7 @@ export const AppShell: React.FC = () => {
           <SinaliaLogo compact />
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {sharedDevice && (
             <button
               type="button"
@@ -118,12 +118,12 @@ export const AppShell: React.FC = () => {
 
       {/* Tablet & Desktop Left Sidebar (>= 768px) */}
       {!isCrisisNowActive && (
-        <aside className="hidden md:flex md:flex-col md:w-72 md:shrink-0 md:sticky md:top-0 md:h-screen bg-surface border-r border-border p-4 justify-between overflow-y-auto">
+        <aside className="hidden md:flex md:flex-col md:w-56 lg:w-64 xl:w-72 md:shrink-0 md:sticky md:top-0 md:h-screen bg-surface border-r border-border p-3.5 lg:p-4 justify-between overflow-y-auto">
           <div>
             <header className="pb-4 mb-4 border-b border-border">
               <Link
                 to="/"
-                className="inline-flex items-center min-h-[3rem] px-1 rounded-xl"
+                className="inline-flex items-center min-h-[3rem] px-1 rounded-xl max-w-full"
               >
                 <SinaliaLogo />
               </Link>
@@ -139,7 +139,7 @@ export const AppShell: React.FC = () => {
                         to={item.to}
                         end={item.end}
                         className={({ isActive }) =>
-                          `w-full min-h-[3rem] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-base transition-colors ${
+                          `w-full min-h-[3rem] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-sm lg:text-base transition-colors ${
                             isActive
                               ? 'border-2 border-border-strong bg-primary text-primary-fg font-bold shadow-sm'
                               : 'border border-transparent text-text hover:bg-surface-muted hover:border-border font-medium'
@@ -148,12 +148,12 @@ export const AppShell: React.FC = () => {
                       >
                         {({ isActive }) => (
                           <>
-                            <span className="inline-flex items-center gap-3">
+                            <span className="inline-flex items-center gap-2.5 min-w-0">
                               <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                              <span>{item.label}</span>
+                              <span className="min-w-0 break-words leading-snug">{item.label}</span>
                             </span>
                             {isActive && (
-                              <span aria-hidden="true" className="text-sm font-bold">
+                              <span aria-hidden="true" className="text-sm font-bold shrink-0">
                                 ✓
                               </span>
                             )}
@@ -172,10 +172,10 @@ export const AppShell: React.FC = () => {
               <button
                 type="button"
                 onClick={handleQuickSharedClear}
-                className="w-full min-h-[3rem] px-3.5 py-2.5 rounded-xl border-2 border-danger text-danger font-semibold inline-flex items-center justify-center gap-2 hover:bg-surface-muted"
+                className="w-full min-h-[3rem] px-3 py-2.5 rounded-xl border-2 border-danger text-danger font-semibold inline-flex items-center justify-center gap-2 hover:bg-surface-muted text-sm"
               >
                 <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{sharedDeviceClearLabel}</span>
+                <span className="min-w-0 break-words">{sharedDeviceClearLabel}</span>
               </button>
             </div>
           )}
@@ -187,7 +187,7 @@ export const AppShell: React.FC = () => {
         <main
           id="conteudo-principal"
           tabIndex={-1}
-          className="flex-1 w-full max-w-[58rem] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-12 focus:outline-none"
+          className="flex-1 w-full min-w-0 max-w-[60rem] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-12 focus:outline-none"
         >
           <Outlet />
         </main>
@@ -197,18 +197,18 @@ export const AppShell: React.FC = () => {
       {!isCrisisNowActive && (
         <nav
           aria-label={navAria}
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border px-1.5 py-1.5"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border px-1 py-1.5"
         >
           <ul className="grid grid-cols-5 gap-1">
             {mobileItems.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.to}>
+                <li key={item.to} className="min-w-0">
                   <NavLink
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `min-h-[3.25rem] px-1 py-1.5 rounded-xl flex flex-col items-center justify-center text-center transition-colors ${
+                      `min-h-[3.25rem] px-0.5 py-1.5 rounded-xl flex flex-col items-center justify-center text-center transition-colors ${
                         isActive
                           ? 'border-2 border-border-strong bg-primary text-primary-fg font-bold'
                           : 'border border-transparent text-text-muted hover:text-text font-medium'
@@ -218,9 +218,9 @@ export const AppShell: React.FC = () => {
                     {({ isActive }) => (
                       <>
                         <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                        <span className="text-[0.75rem] leading-tight mt-0.5 truncate max-w-full">
-                          {item.label}
-                          {isActive ? ' ✓' : ''}
+                        <span className="text-[0.7rem] sm:text-xs leading-tight mt-0.5 max-w-full break-words">
+                          <span>{item.label}</span>
+                          {isActive && <span aria-hidden="true"> ✓</span>}
                         </span>
                       </>
                     )}

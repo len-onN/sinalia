@@ -304,7 +304,7 @@ export const AuthView: React.FC = () => {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="flex-1 min-h-[3rem] px-4 py-2.5 rounded-xl border border-border bg-surface text-text text-base"
+                    className="flex-1 min-w-0 min-h-[3rem] px-4 py-2.5 rounded-xl border border-border bg-surface text-text text-base"
                   />
                   <button
                     type="button"

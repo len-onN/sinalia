@@ -14,10 +14,22 @@ export function useThemeSync(forceHighContrast = false): void {
   const touchActivity = useAppStore((state) => state.touchActivity);
 
   useEffect(() => {
+    const activeTheme = forceHighContrast ? 'high_contrast' : theme;
     const root = document.documentElement;
-    root.setAttribute('data-theme', forceHighContrast ? 'high_contrast' : theme);
+    root.setAttribute('data-theme', activeTheme);
     root.setAttribute('data-font-scale', fontSize);
     root.setAttribute('data-reduced-motion', reducedMotion ? 'true' : 'false');
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      const statusBarColor =
+        activeTheme === 'high_contrast'
+          ? '#000000'
+          : activeTheme === 'calm_dark'
+            ? '#161A1D'
+            : '#F7F6F2';
+      themeColorMeta.setAttribute('content', statusBarColor);
+    }
   }, [theme, fontSize, reducedMotion, forceHighContrast]);
 
   useEffect(() => {
