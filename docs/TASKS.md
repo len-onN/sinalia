@@ -47,15 +47,15 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 
 ---
 
-### [ ] Épico 1 — Fundação de Código, Shell Acessível, Persona Alex, Telas 1–4 e 1º Deploy
+### [x] Épico 1 — Fundação de Código, Shell Acessível, Persona Alex, Telas 1–4 e 1º Deploy
 **Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para JSON/Seed  
 **Branch:** `feat/epic-1-shell-onboarding`
 
-- [ ] **T1.1 — Scaffolding & Deploy Config:** Inicializar projeto Vite + React + TypeScript + Tailwind CSS + `zustand` + `react-router-dom` + `lucide-react` + `qrcode.react` + `vitest`. Criar `vercel.json` e `public/_redirects`.
-- [ ] **T1.2 — Domínio Base & Persistência:** Implementar `src/domain/entities/AppState.ts`, `IStateRepository` + `LocalStorageRepository` (`sinalia_app_state_v1`), `LexiconResolver` (`useText`) e seed completo da Persona Demonstrativa **Alex** (`alexDemoSeed.ts`) + estrutura base de `pt-BR.json`.
-- [ ] **T1.3 — Temas Sensoriais, Marca & Primitivos A11y:** Configurar variáveis CSS dos 3 temas (`soft`, `high_contrast`, `calm_dark`), escala `rem` (`100% / 115% / 130%`), `reducedMotion`, `<SinaliaLogo />` (SVG vetorial + `public/favicon.svg`), `SkipLink`, `LiveAnnouncer`, `FocusTrapModal`, `SegmentedScale` (zero slider), `SelectableChip` (borda + `✓` + `aria-checked`) e `AppShell` responsivo (Bottom Nav `<768px` / Sidebar `>=768px`, zero menu hambúrguer) + rotas placeholder para Telas 5–10.
-- [ ] **T1.4 — Telas 1 a 4:** Implementar integralmente `AuthView` (`/entrar`), `OnboardingView` (`/inicio`), `HomeView` (`/`) e `SettingsGuideView` (`/ajustes` com Guia Multimodal `#guia`, exportação JSON, restauração da Persona Alex e modal seguro de limpeza).
-- [ ] **T1.5 — Portão de Qualidade & 1º Deploy:** Validar `typecheck` + `build`, commitar, fazer merge na `main` e conectar repositório na **Vercel** para já obter a URL HTTPS pública oficial.
+- [x] **T1.1 — Scaffolding & Deploy Config:** Inicializar projeto Vite + React + TypeScript + Tailwind CSS + `zustand` + `react-router-dom` + `lucide-react` + `qrcode.react` + `vitest`. Criar `vercel.json` e `public/_redirects`.
+- [x] **T1.2 — Domínio Base & Persistência:** Implementar `src/domain/entities/AppState.ts`, `IStateRepository` + `LocalStorageRepository` (`sinalia_app_state_v1`), `LexiconResolver` (`useText`) e seed completo da Persona Demonstrativa **Alex** (`alexDemoSeed.ts`) + estrutura base de `pt-BR.json`.
+- [x] **T1.3 — Temas Sensoriais, Marca & Primitivos A11y:** Configurar variáveis CSS dos 3 temas (`soft`, `high_contrast`, `calm_dark`), escala `rem` (`100% / 115% / 130%`), `reducedMotion`, `<SinaliaLogo />` (SVG vetorial + `public/favicon.svg`), `SkipLink`, `LiveAnnouncer`, `FocusTrapModal`, `SegmentedScale` (zero slider), `SelectableChip` (borda + `✓` + `aria-checked`) e `AppShell` responsivo (Bottom Nav `<768px` / Sidebar `>=768px`, zero menu hambúrguer) + rotas placeholder para Telas 5–10.
+- [x] **T1.4 — Telas 1 a 4:** Implementar integralmente `AuthView` (`/entrar`), `OnboardingView` (`/inicio`), `HomeView` (`/`) e `SettingsGuideView` (`/ajustes` com Guia Multimodal `#guia`, exportação JSON, restauração da Persona Alex e modal seguro de limpeza).
+- [x] **T1.5 — Portão de Qualidade & 1º Deploy:** Validar `typecheck` + `build`, commitar, fazer merge na `main` e conectar repositório na **Vercel** para já obter a URL HTTPS pública oficial.
 
 ---
 
