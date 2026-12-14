@@ -73,13 +73,13 @@ Para preservar sua franquia de tokens de modelos pesados (*Carbon High* / *Pro H
 
 ---
 
-### [ ] Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)
+### [x] Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)
 **Modelo sugerido:** `Neon (Medium)` ou `Carbon (Medium)` + subagente `flash` para os 7 templates  
 **Branch:** `feat/epic-3a-preference-cards`
 
-- [ ] **T3A.1 — Domínio de Cartões & Templates:** Implementar `CardMessageBuilder` (combinação determinística de tom `cordial | direto` + abertura opcional de autismo + chips) com testes unitários Vitest e popular os 7 modelos sugeridos (`preferenceTemplates.ts` + `pt-BR.json`) via subagente `flash`.
-- [ ] **T3A.2 — Tela 8 (`/cartoes`):** Implementar `Meus Cartões` (Copiar, Compartilhar via `navigator.share`, Fixar na Home, Duplicar, Editar, Excluir + Desfazer 5s), grade dos 7 Modelos + Criar do zero, Construtor em 4 blocos com prévia 100% editável e **Modo Balcão** tela cheia (`>= 7:1`, `Esc` devolvendo foco).
-- [ ] **T3A.3 — Portão de Qualidade 3A:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main`.
+- [x] **T3A.1 — Domínio de Cartões & Templates:** Implementar `CardMessageBuilder` (combinação determinística de tom `cordial | direto` + abertura opcional de autismo + chips) com testes unitários Vitest e popular os 7 modelos sugeridos (`preferenceTemplates.ts` + `pt-BR.json`) via subagente `flash`.
+- [x] **T3A.2 — Tela 8 (`/cartoes`):** Implementar `Meus Cartões` (Copiar, Compartilhar via `navigator.share`, Fixar na Home, Duplicar, Editar, Excluir + Desfazer 5s), grade dos 7 Modelos + Criar do zero, Construtor em 4 blocos com prévia 100% editável e **Modo Balcão** tela cheia (`>= 7:1`, `Esc` devolvendo foco).
+- [x] **T3A.3 — Portão de Qualidade 3A:** Validar `typecheck` + `test` + `build` e merge `--no-ff` na `main`.
 
 ---
 

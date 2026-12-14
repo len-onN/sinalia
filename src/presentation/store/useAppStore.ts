@@ -7,6 +7,7 @@ import type {
   LibraryFeedbackItem,
   LibraryRating,
   NeedCardId,
+  PreferenceCard,
   SafeWindow,
   SinaliaAppState,
   ThemeMode,
@@ -58,6 +59,10 @@ export interface NewCheckinInput {
   seloPrecisao: CheckinRecord['seloPrecisao'];
 }
 
+export type NewPreferenceCardInput = Omit<PreferenceCard, 'id'> & {
+  id?: string;
+};
+
 export interface AppStore extends SinaliaAppState {
   enterOfflineMode: (sharedDevice?: boolean) => void;
   enterSimulatedAccount: (payload: {
@@ -100,6 +105,20 @@ export interface AppStore extends SinaliaAppState {
   ) => void;
   toggleCardInCrisisPlan: (cardId: string) => boolean;
   mergeCrisisWarningSigns: (signLabels: string[]) => void;
+  addPreferenceCard: (input: NewPreferenceCardInput) => PreferenceCard;
+  updatePreferenceCard: (
+    id: string,
+    patch: Omit<PreferenceCard, 'id'>,
+  ) => PreferenceCard | undefined;
+  deletePreferenceCard: (
+    id: string,
+  ) => { card: PreferenceCard; index: number } | undefined;
+  restorePreferenceCard: (card: PreferenceCard, index?: number) => void;
+  duplicatePreferenceCard: (
+    id: string,
+    copySuffix: string,
+  ) => PreferenceCard | undefined;
+  togglePinPreferenceCard: (id: string) => boolean | undefined;
   resetSeenHints: () => void;
   restoreDemoPersona: () => void;
   clearAllLocalData: () => void;
@@ -445,6 +464,119 @@ export const useAppStore = create<AppStore>((set, get) => {
           },
         };
       }),
+
+    addPreferenceCard: (input) => {
+      const card: PreferenceCard = {
+        ...input,
+        id:
+          input.id ??
+          `pref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      };
+      persist((prev) => ({
+        preferenceCards: [card, ...prev.preferenceCards],
+        session: {
+          ...prev.session,
+          lastActiveAt: new Date().toISOString(),
+        },
+      }));
+      return card;
+    },
+
+    updatePreferenceCard: (id, patch) => {
+      const existing = get().preferenceCards.find((c) => c.id === id);
+      if (!existing) {
+        return undefined;
+      }
+      const updated: PreferenceCard = {
+        ...patch,
+        id: existing.id,
+      };
+      persist((prev) => ({
+        preferenceCards: prev.preferenceCards.map((c) =>
+          c.id === id ? updated : c,
+        ),
+        session: {
+          ...prev.session,
+          lastActiveAt: new Date().toISOString(),
+        },
+      }));
+      return updated;
+    },
+
+    deletePreferenceCard: (id) => {
+      const cards = get().preferenceCards;
+      const index = cards.findIndex((c) => c.id === id);
+      if (index === -1) {
+        return undefined;
+      }
+      const card = cards[index];
+      persist((prev) => ({
+        preferenceCards: prev.preferenceCards.filter((c) => c.id !== id),
+      }));
+      return { card, index };
+    },
+
+    restorePreferenceCard: (card, index) =>
+      persist((prev) => {
+        if (prev.preferenceCards.some((c) => c.id === card.id)) {
+          return {};
+        }
+        const next = [...prev.preferenceCards];
+        if (typeof index === 'number' && index >= 0 && index <= next.length) {
+          next.splice(index, 0, card);
+        } else {
+          next.unshift(card);
+        }
+        return { preferenceCards: next };
+      }),
+
+    duplicatePreferenceCard: (id, copySuffix) => {
+      const cards = get().preferenceCards;
+      const index = cards.findIndex((c) => c.id === id);
+      if (index === -1) {
+        return undefined;
+      }
+      const source = cards[index];
+      const duplicated: PreferenceCard = {
+        ...source,
+        id: `pref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        titulo: `${source.titulo} ${copySuffix}`.trim(),
+        preferenciasMarcadas: [...source.preferenciasMarcadas],
+        gatilhosEvitar: [...source.gatilhosEvitar],
+        fixadoNaHome: false,
+      };
+      persist((prev) => {
+        const next = [...prev.preferenceCards];
+        const currentIndex = next.findIndex((c) => c.id === id);
+        if (currentIndex === -1) {
+          next.unshift(duplicated);
+        } else {
+          next.splice(currentIndex + 1, 0, duplicated);
+        }
+        return {
+          preferenceCards: next,
+          session: {
+            ...prev.session,
+            lastActiveAt: new Date().toISOString(),
+          },
+        };
+      });
+      return duplicated;
+    },
+
+    togglePinPreferenceCard: (id) => {
+      const target = get().preferenceCards.find((c) => c.id === id);
+      if (!target) {
+        return undefined;
+      }
+      const nextPinned = !target.fixadoNaHome;
+      persist((prev) => ({
+        preferenceCards: prev.preferenceCards.map((c) =>
+          c.id === id ? { ...c, fixadoNaHome: nextPinned } : c,
+        ),
+      }));
+      return nextPinned;
+    },
 
     resetSeenHints: () =>
       persist(() => ({
