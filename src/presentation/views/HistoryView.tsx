@@ -246,12 +246,12 @@ export const HistoryView: React.FC = () => {
 
       {/* Period & Format Controls */}
       <section className="sinalia-card rounded-2xl border border-border bg-surface p-5 sm:p-6 space-y-5">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <SegmentedScale<HistoryPeriod>
             legend={t('history.period_legend')}
             value={period}
             onChange={setPeriod}
-            columnsClassName="grid-cols-1 sm:grid-cols-3"
+            columnsClassName="grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3"
             options={[
               { value: '7d', label: t('history.period_7d') },
               { value: '14d', label: t('history.period_14d') },

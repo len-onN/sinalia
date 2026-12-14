@@ -650,7 +650,7 @@ export const CheckinView: React.FC = () => {
                 setMode(nextMode);
                 setValidationNotice('');
               }}
-              columnsClassName="grid-cols-1 md:grid-cols-3"
+              columnsClassName="grid-cols-1 lg:grid-cols-3"
               options={[
                 {
                   value: 'relampago',
@@ -680,7 +680,7 @@ export const CheckinView: React.FC = () => {
                 setEnergia(val);
                 setValidationNotice('');
               }}
-              columnsClassName="grid-cols-1 sm:grid-cols-5"
+              columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
               options={[
                 { value: 1, numberBadge: 1, label: t('checkin.energy_1') },
                 { value: 2, numberBadge: 2, label: t('checkin.energy_2') },
@@ -751,7 +751,7 @@ export const CheckinView: React.FC = () => {
                   <p className="text-sm text-text-muted mb-3">
                     {t('checkin.context_helper')}
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                     {CONTEXT_CODES.map((code) => (
                       <SelectableChip
                         key={code}
@@ -782,7 +782,7 @@ export const CheckinView: React.FC = () => {
                     <p className="text-sm text-text-muted mb-3">
                       {t('checkin.state_helper')}
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                       {OPTIONAL_STATE_CODES.map((code) => (
                         <SelectableChip
                           key={code}
@@ -831,7 +831,7 @@ export const CheckinView: React.FC = () => {
                   setEstadoResposta(val);
                   setValidationNotice('');
                 }}
-                columnsClassName="grid-cols-1 sm:grid-cols-3"
+                columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
                 options={[
                   { value: 'estavel', label: t('checkin.reaction_estavel') },
                   { value: 'agitado', label: t('checkin.reaction_agitado') },
@@ -849,7 +849,7 @@ export const CheckinView: React.FC = () => {
                   setRecuperacao(val);
                   setValidationNotice('');
                 }}
-                columnsClassName="grid-cols-1 sm:grid-cols-3"
+                columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
                 options={[
                   { value: 'sim', label: t('checkin.recovery_sim') },
                   { value: 'pouco', label: t('checkin.recovery_pouco') },

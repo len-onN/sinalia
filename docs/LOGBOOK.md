@@ -138,3 +138,30 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 
 ### Handoff para a Próxima Sessão (Épico 4)
 - **Próximo passo imediato:** Executar o **Épico 4** (`feat/epic-4-a11y-pwa-polish`) para ajustes consolidados da validação humana em produção (`T4.0`), geração dos ícones PNG `180/192/512px` + `manifest.webmanifest` (`T4.1`), auditoria pente-fino WCAG 2.2 / W3C COGA nas 10 telas (`T4.2`) e ensaio final do caminho feliz do Pitch (`T4.3`).
+
+---
+
+## [2026-12-14 19:22] Épico 4 — Ajustes da Validação Humana, Auditoria WCAG 2.2 / W3C COGA, Identidade PWA & Polimento Final
+
+- **Status:** Concluído (`100%` — T4.0 a T4.3)
+- **Branch:** `feat/epic-4-a11y-pwa-polish` → merge `--no-ff` na `main`
+- **Modelo utilizado:** Gemini 4 Carbon (Medium) + Subagente `flash` (auditoria WCAG 2.2 / i18n / responsividade nas 10 rotas)
+
+### Entregas Realizadas
+1. **Ajustes da Revisão Humana em Telas Intermediárias e Zoom 200% (T4.0):**
+   - Ajuste progressivo da Sidebar em `AppShell.tsx` (`md:w-56 lg:w-64 xl:w-72`) liberando largura útil para `<main>` entre `768px` e `1280px`, além de `flex-wrap` no cabeçalho mobile e quebra limpa sem truncamento agressivo nos rótulos da navegação inferior (`Check-in`, `Biblioteca`).
+   - Eliminação de estouros de botões e cartões em viewports intermediárias e escala `130%` / zoom `200%`: regra global `fieldset { min-width: 0; }` em `index.css`, recalibração de breakpoints em `PreferenceCardsView` (`xl:grid-cols-2` nos cartões e ações `Copiar texto` / `Compartilhar` / `Mostrar na tela` sem esmagamento), `HomeView` (cartões fixados e CTAs), `CheckinView` (escalas de 5 pontos `sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`), `HistoryView` + `LongitudinalSvgChart` (`min-w-[280px]`), `LibraryView` (filtros de contexto em grade `3×2`), `SettingsGuideView` (inputs `time` das janelas seguras), `CrisisView` (contatos e Central das 5 Camadas), `SegmentedScale` e `SelectableChip`.
+2. **Ícones Oficiais PNG, Manifesto PWA & Cache Offline (T4.1):**
+   - Gerados `public/apple-touch-icon.png` (`180×180`), `public/pwa-192x192.png` (`192×192`) e `public/pwa-512x512.png` (`512×512`) com supersampling 64x a partir da geometria vetorial oficial (`public/favicon.svg` / `docs/brand/sinalia-logo-oficial.jpg`), dentro da safe-zone *maskable* W3C.
+   - Configurados `public/manifest.webmanifest` (com atalhos diretos para `/crise`, `/checkin` e `/cartoes`), metadados PWA em `index.html`, sincronização dinâmica de `<meta name="theme-color">` conforme o tema sensorial em `useThemeSync.ts` e Service Worker offline (`public/sw.js` + `registerServiceWorker.ts` + plugin Vite `sinaliaOfflineSwPlugin` injetando hash de versão e pré-cache automático dos bundles JS/CSS gerados em `dist/assets/`).
+3. **Auditoria WCAG 2.2 / W3C COGA, Foco/Teclado, i18n e `@media print` (T4.2):**
+   - Corrigida estabilidade de foco em `FocusTrapModal.tsx` (estabilização de `onClose` via `useRef` para não roubar o foco nem perder a referência do botão acionador ao clicar em `"Copiar texto"` dentro do Modo Balcão, além de `items-start` + `my-auto` contra corte vertical em zoom `200%`).
+   - Reforçado `aria-hidden="true"` em símbolos decorativos (`✓`, `✂`) e layout explícito de impressão A4 (`print:grid-cols-2` no cartão frente/verso e `print:grid-cols-4` na sanfoninha de 4 painéis em `CrisisPrintSheetA4.tsx`).
+   - Confirmadas as invariantes nas 10 rotas: único `<h1>` visível sem salto de nível (`h1 → h2 → h3`), `SkipLink` + `<main id="conteudo-principal">` em todas as telas, zero `<div/span onClick>`, `100%` das strings externalizadas em `pt-BR.json` e isolamento estrito LGPD em `PublicCrisisView`.
+4. **Validação Automatizada & Ensaio do Caminho Feliz da Persona Alex (T4.3):**
+   - Adicionada suíte `src/infrastructure/pwa/pwaAndA11yAudit.test.ts` cobrindo manifesto/ícones PWA, Service Worker, cobertura i18n, semântica de teclado/headings, isolamento LGPD e fluxo ponta a ponta da Persona Alex.
+   - `npm run typecheck`, `npm run test` (10 arquivos / 35 testes) e `npm run build` aprovados `100%`.
+
+### Status Final de Engenharia do Protótipo
+- Todos os Épicos de software (**Fase 0, Épico 1, Épico 2, Épico 3A, Épico 3B e Épico 4**) concluídos e integrados na `main`.
+- **Próximo passo (Fase Final):** Consolidação do Pitch Deck e gravação do Vídeo Pitch (até 3 minutos) demonstrando o caminho feliz da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code `/crise/demo`).

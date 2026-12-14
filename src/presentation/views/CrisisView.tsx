@@ -973,7 +973,7 @@ export const CrisisView: React.FC = () => {
                 onSubmit={handleAddCustomWarningSign}
                 className="flex flex-col sm:flex-row sm:items-end gap-3 pt-1"
               >
-                <div className="flex-1 space-y-1.5">
+                <div className="flex-1 min-w-0 space-y-1.5">
                   <label
                     htmlFor="crisis-custom-warning"
                     className="block text-sm font-semibold text-text"
@@ -1092,7 +1092,7 @@ export const CrisisView: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                         <div className="space-y-1">
                           <label
                             htmlFor={`contact-name-${idx}`}
@@ -1202,7 +1202,8 @@ export const CrisisView: React.FC = () => {
                       role="status"
                       className="text-sm font-semibold text-primary"
                     >
-                      ✓ {t('crisis.setup.saved_status')}
+                      <span aria-hidden="true">✓ </span>
+                      {t('crisis.setup.saved_status')}
                     </span>
                   )}
                 </div>
@@ -1276,7 +1277,7 @@ export const CrisisView: React.FC = () => {
                     ))}
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-end gap-2.5 pt-1">
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1 min-w-0 space-y-1">
                       <label
                         htmlFor="crisis-custom-help"
                         className="block text-xs font-semibold text-text-muted"
@@ -1325,7 +1326,7 @@ export const CrisisView: React.FC = () => {
                     ))}
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-end gap-2.5 pt-1">
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1 min-w-0 space-y-1">
                       <label
                         htmlFor="crisis-custom-avoid"
                         className="block text-xs font-semibold text-text-muted"
@@ -1397,7 +1398,8 @@ export const CrisisView: React.FC = () => {
                       role="status"
                       className="text-sm font-semibold text-primary"
                     >
-                      ✓ {t('crisis.setup.saved_status')}
+                      <span aria-hidden="true">✓ </span>
+                      {t('crisis.setup.saved_status')}
                     </span>
                   )}
                 </div>
@@ -1418,7 +1420,7 @@ export const CrisisView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Camada 1 — Folha A4 Física */}
                 <article className="rounded-xl border border-border bg-bg p-4 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
@@ -1487,7 +1489,7 @@ export const CrisisView: React.FC = () => {
                       {publicUrl}
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => void handleCopyPublicLink()}

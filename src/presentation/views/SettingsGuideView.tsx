@@ -336,13 +336,13 @@ export const SettingsGuideView: React.FC = () => {
 
         {preferences.remindersEnabled && (
           <div className="rounded-xl border border-border bg-bg p-4 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <fieldset className="border border-border rounded-xl p-3.5 bg-surface space-y-2">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <fieldset className="min-w-0 border border-border rounded-xl p-3.5 bg-surface space-y-2">
                 <legend className="px-1 font-bold text-sm text-text">
                   {t('settings.reminders_window_1')}
                 </legend>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="min-w-0">
                     <label
                       htmlFor={win1StartId}
                       className="block text-xs font-semibold text-text-muted mb-1"
@@ -385,12 +385,12 @@ export const SettingsGuideView: React.FC = () => {
                 </div>
               </fieldset>
 
-              <fieldset className="border border-border rounded-xl p-3.5 bg-surface space-y-2">
+              <fieldset className="min-w-0 border border-border rounded-xl p-3.5 bg-surface space-y-2">
                 <legend className="px-1 font-bold text-sm text-text">
                   {t('settings.reminders_window_2')}
                 </legend>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="min-w-0">
                     <label
                       htmlFor={win2StartId}
                       className="block text-xs font-semibold text-text-muted mb-1"

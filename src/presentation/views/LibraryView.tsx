@@ -311,7 +311,7 @@ export const LibraryView: React.FC = () => {
           legend={t('library.style_legend')}
           value={preferences.communicationStyle}
           onChange={setCommunicationStyle}
-          columnsClassName="grid-cols-1 sm:grid-cols-3"
+          columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           options={[
             { value: 'direto', label: t('library.style_direto') },
             { value: 'tecnico', label: t('library.style_tecnico') },
@@ -328,7 +328,7 @@ export const LibraryView: React.FC = () => {
             }
             setContextFilter(nextFilter);
           }}
-          columnsClassName="grid-cols-1 sm:grid-cols-3 lg:grid-cols-6"
+          columnsClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           options={[
             { value: 'all', label: t('library.filter_all') },
             { value: 'em_publico', label: t('library.filter_em_publico') },

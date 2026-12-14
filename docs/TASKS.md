@@ -100,12 +100,12 @@ Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro H
 
 ---
 
-### [ ] Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2 / W3C COGA, Identidade Oficial & PWA
+### [x] Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2 / W3C COGA, Identidade Oficial & PWA
 
 **Modelo sugerido:** `Neon (Medium)` ou `Carbon (Low / Medium)`  
 **Branch:** `feat/epic-4-a11y-pwa-polish`
 
-- [ ] **T4.0 — Ajustes Consolidados da Validação Humana (Épicos 1–3):** Aplicar correções visuais, de fluxo e de usabilidade levantadas nos testes em produção.
-- [ ] **T4.1 — Ícones PWA & Manifesto Offline:** Gerar os ícones PNG `180/192/512px` a partir do vetor oficial já integrado (`<SinaliaLogo />` / `public/favicon.svg` / `docs/brand/sinalia-logo-oficial.jpg`) e configurar `manifest.webmanifest` / cache offline básico.
-- [ ] **T4.2 — Auditoria Pente-Fino de Acessibilidade e Textos:** Conferir hierarquia de `<h1>`–`<h3>` nas 10 rotas, navegação integral por `Tab`/`Shift+Tab`/`Esc`, zero strings hardcoded fora de `pt-BR.json`, zoom `200%` sem scroll horizontal em viewport `360px` e layout de impressão `@media print`.
-- [ ] **T4.3 — Ensaio do "Caminho Feliz" do Pitch + Deploy Final:** Validar o fluxo completo da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code por câmera de celular real).
+- [x] **T4.0 — Ajustes Consolidados da Validação Humana (Épicos 1–3):** Aplicar correções visuais, de fluxo e de usabilidade levantadas nos testes em produção.
+- [x] **T4.1 — Ícones PWA & Manifesto Offline:** Gerar os ícones PNG `180/192/512px` a partir do vetor oficial já integrado (`<SinaliaLogo />` / `public/favicon.svg` / `docs/brand/sinalia-logo-oficial.jpg`) e configurar `manifest.webmanifest` / cache offline básico.
+- [x] **T4.2 — Auditoria Pente-Fino de Acessibilidade e Textos:** Conferir hierarquia de `<h1>`–`<h3>` nas 10 rotas, navegação integral por `Tab`/`Shift+Tab`/`Esc`, zero strings hardcoded fora de `pt-BR.json`, zoom `200%` sem scroll horizontal em viewport `360px` e layout de impressão `@media print`.
+- [x] **T4.3 — Ensaio do "Caminho Feliz" do Pitch + Deploy Final:** Validar o fluxo completo da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code por câmera de celular real).

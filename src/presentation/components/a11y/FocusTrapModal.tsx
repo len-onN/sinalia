@@ -25,6 +25,8 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousActiveRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const closeLabel = useText('a11y.close_modal');
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -85,7 +87,7 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
         previousActiveRef.current.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;
@@ -93,7 +95,7 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 p-3 sm:p-6 overflow-y-auto"
       role="presentation"
     >
       <div
@@ -102,7 +104,7 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`w-full border-2 shadow-2xl ${
+        className={`w-full my-auto border-2 shadow-2xl ${
           highContrast
             ? 'bg-black text-white border-white'
             : 'bg-surface text-text border-border-strong'
@@ -113,20 +115,20 @@ export const FocusTrapModal: React.FC<FocusTrapModalProps> = ({
         }`}
       >
         <div>
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
-            <h2 id={titleId} className="text-xl sm:text-2xl font-bold leading-snug">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border">
+            <h2 id={titleId} className="text-xl sm:text-2xl font-bold leading-snug min-w-0 break-words">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className={`inline-flex items-center gap-2 min-h-[3rem] min-w-[3rem] px-3.5 py-2 rounded-xl border-2 font-semibold ${
+              className={`inline-flex items-center gap-2 min-h-[3rem] min-w-[3rem] px-3.5 py-2 rounded-xl border-2 font-semibold shrink-0 ${
                 highContrast
                   ? 'border-white bg-neutral-900 text-white hover:bg-neutral-800'
                   : 'border-border bg-surface-muted text-text hover:border-border-strong'
               }`}
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-5 h-5 shrink-0" aria-hidden="true" />
               <span>{closeLabel}</span>
             </button>
           </div>

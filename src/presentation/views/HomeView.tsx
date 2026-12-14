@@ -95,11 +95,11 @@ export const HomeView: React.FC = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => navigate('/crise')}
-          className="min-h-[3.5rem] px-5 py-3.5 rounded-xl bg-primary text-primary-fg font-bold text-base inline-flex items-center justify-center gap-2.5 shadow-sm hover:opacity-95"
+          className="min-h-[3.5rem] px-5 py-3.5 rounded-xl bg-primary text-primary-fg font-bold text-base inline-flex items-center justify-center gap-2.5 text-center shadow-sm hover:opacity-95"
         >
           <ShieldAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>{t('home.crisis_now_cta')}</span>
@@ -196,10 +196,10 @@ export const HomeView: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3">
         <Link
           to="/checkin"
-          className="min-h-[3.25rem] px-5 py-3 rounded-xl bg-primary text-primary-fg font-bold text-base inline-flex items-center justify-center gap-2.5 shadow-sm hover:opacity-95"
+          className="min-h-[3.25rem] px-5 py-3 rounded-xl bg-primary text-primary-fg font-bold text-base inline-flex items-center justify-center gap-2.5 text-center shadow-sm hover:opacity-95"
         >
           <ClipboardCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>{t('home.checkin_primary_cta')}</span>
@@ -240,22 +240,22 @@ export const HomeView: React.FC = () => {
       </div>
 
       {pinnedCards.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {pinnedCards.map((card) => {
             const isCopied = copiedCardId === card.id;
             return (
               <article
                 key={card.id}
-                className="rounded-xl border border-border bg-bg p-4 flex flex-col justify-between gap-4"
+                className="min-w-0 rounded-xl border border-border bg-bg p-4 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-2">
-                  <h3 className="text-base font-bold text-text">{card.titulo}</h3>
-                  <p className="text-sm text-text-muted line-clamp-3 leading-relaxed">
+                <div className="space-y-2 min-w-0">
+                  <h3 className="text-base font-bold text-text break-words">{card.titulo}</h3>
+                  <p className="text-sm text-text-muted line-clamp-3 leading-relaxed break-words">
                     {card.mensagemFinalEditada}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => void handleCopyCard(card)}

@@ -78,7 +78,7 @@ export const LongitudinalSvgChart: React.FC<LongitudinalSvgChartProps> = ({
           role="img"
           aria-label={ariaSummary}
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="w-full min-w-[20rem] h-auto select-none"
+          className="w-full min-w-[280px] h-auto select-none"
         >
           <defs>
             <pattern
