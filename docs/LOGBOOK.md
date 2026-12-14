@@ -84,3 +84,28 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 - **ADR-05 (Fatiamento do Épico 3 para Controle de Contexto e Cota):** O Épico 3 foi dividido em duas sessões independentes (`3A` e `3B`) para evitar crescimento quadrático de histórico em um único chat longo e permitir uso de modelos `Medium` sem perda de precisão.
 - **Identidade Visual Oficial Consolidada:** A arte oficial do logotipo (`docs/brand/sinalia-logo-oficial.jpg`) já foi vetorizada 1:1 em `<SinaliaLogo />` (com adaptação automática aos temas `soft`, `calm_dark`, `high_contrast` e `@media print`) e em `public/favicon.svg`, restando apenas os ícones PNG (`180/192/512px`) e `manifest.webmanifest` para a `T4.1`.
 - **Próximo passo imediato:** Executar o **Épico 3A** (`feat/epic-3a-preference-cards`, modelo **Neon Medium** ou **Carbon Medium** + subagente `flash`) lendo apenas a Seção 1 de `docs/specs/epic-3-cards-crisis-screens-8-10.md` (Tela 8 `/cartoes`), seguido do **Épico 3B** (`feat/epic-3b-crisis-plan-qr`, modelo **Carbon Medium** ou **Pro**) para as Seções 2 e 3 (Telas 9 `/crise` e 10 `/crise/:token`). Os ajustes levantados na revisão humana em produção ficam agrupados na task `T4.0` do **Épico 4**.
+
+---
+
+## [2026-12-14 17:37] Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)
+
+- **Status:** Concluído (`100%` — T3A.1 a T3A.3)
+- **Branch:** `feat/epic-3a-preference-cards` → merge `--no-ff` na `main`
+- **Modelo utilizado:** Gemini 4 Neon (Medium) + Subagente `flash` (`preferenceTemplates.ts` + chaves `cards.*` em `pt-BR.json`)
+
+### Entregas Realizadas
+1. **Domínio de Cartões, 7 Modelos & Testes Unitários (T3A.1):**
+   - `CardMessageBuilder` (`src/domain/services/CardMessageBuilder.ts`): combinação determinística pura de tom (`cordial | direto`), abertura opcional respeitosa de autismo (`"Sou uma pessoa autista e..."`), deduplicação/sanitização de chips `O que ajuda` e `O que evitar / gatilhos`, nota livre opcional e fallback seguro quando vazio.
+   - `PREFERENCE_CARD_TEMPLATES` (`src/domain/data/preferenceTemplates.ts`) + 77 chaves literais dos 7 modelos (`alimentacao`, `estetica`, `saude`, `trabalho`, `educacao`, `geral`, `viagem`) e chaves de UI `cards.*` em `src/infrastructure/i18n/pt-BR.json` geradas via subagente `flash`.
+   - Suíte Vitest expandida para 7 arquivos / 23 testes (`CardMessageBuilder.test.ts` com 6 cenários + `preferenceTemplates.test.ts` com validação de integridade das chaves i18n).
+2. **CRUD na Store Zustand & Tela 8 (`/cartoes`) (T3A.2):**
+   - `useAppStore.ts`: ações persistidas `addPreferenceCard`, `updatePreferenceCard`, `deletePreferenceCard`, `restorePreferenceCard`, `duplicatePreferenceCard` e `togglePinPreferenceCard`.
+   - `PreferenceCardsView` (`src/presentation/views/PreferenceCardsView.tsx`):
+     - **Seção A (`Meus Cartões`):** lista com estado vazio leve e rolagem/foco para os modelos; ações primárias `>= 48px` (`Copiar texto` com anúncio `polite`, `Compartilhar` via `navigator.share` com fallback para clipboard e `Mostrar na tela`); ações secundárias (`Fixar na Home` com `aria-pressed`, `Editar`, `Duplicar`, `Excluir` + barra `Desfazer` de 5s).
+     - **Seção B (`Modelos Sugeridos e Criação Livre`):** grade de 8 blocos (7 modelos prontos + `+ Criar meu cartão do zero`).
+     - **Seção C (`Construtor em 4 Blocos`):** identificação com validação literal (`aria-invalid`/`aria-describedby`), chips `SelectableChip` + `+ Adicionar item próprio`, switch `role="switch"` `Mencionar autismo no texto?` (Não por padrão) + `radiogroup` de tom (`Cordial` vs. `Direto e curto`), `<textarea>` 100% editável com botão de sincronização via `CardMessageBuilder` e opção `Fixar na tela inicial (Home)`.
+     - **Modo Balcão (sem internet):** `FocusTrapModal` em tela cheia com contraste `>= 7:1`, fonte `>= 1.5rem` (`text-2xl sm:text-3xl`), botão `Copiar texto` e fechamento via `Fechar` ou `Esc` devolvendo foco ao acionador.
+3. **Validação (T3A.3):** `npm run typecheck`, `npm run test` (23/23) e `npm run build` aprovados `100%`.
+
+### Handoff para a Próxima Sessão (Épico 3B)
+- **Próximo passo imediato:** Executar o **Épico 3B** (`feat/epic-3b-crisis-plan-qr`, modelo **Carbon Medium** ou **Pro**) lendo apenas `docs/LOGBOOK.md`, `AppState.ts`, `useAppStore.ts` e as Seções 2 e 3 de `docs/specs/epic-3-cards-crisis-screens-8-10.md` para implementar a Tela 9 (`/crise` — `Crise Agora` + `Montar na Calma` com as 5 Camadas de Contingência) e a Tela 10 (`/crise/demo` e `/crise/:token`).
