@@ -21,6 +21,8 @@ Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro H
 | **Épico 3A — Domínio de Cartões, 7 Modelos e Tela 8 (`/cartoes` + Modo Balcão)**                | **Neon (Medium)** ou **Carbon (Medium)**                    | **Sim (`flash`):** popular os 7 templates no `pt-BR.json` e `preferenceTemplates.ts`                  | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seção 1 / Tela 8)          | `feat/epic-3a-preference-cards` → `main` | 17:15 – 18:15            |
 | **Épico 3B — Crise, 5 Camadas (A4 Print, Canvas PNG, Offline, QR) e Rota Pública (Telas 9–10)** | **Carbon (Medium)** ou **Pro**                              | Não necessário                                                                                        | `LOGBOOK.md` + `AppState.ts` + `specs/epic-3...` (apenas Seções 2 e 3 / Telas 9–10) | `feat/epic-3b-crisis-plan-qr` → `main`   | 18:15 – 19:30            |
 | **Épico 4 — Ajustes da Revisão Humana, Auditoria WCAG 2.2/COGA, Logotipo e PWA**                | **Neon (Medium)** ou **Carbon (Low / Medium)**              | **Sim (`flash`):** varredura de checklist a11y e chaves i18n faltantes                                | `AGENTS.md` + `LOGBOOK.md` + código alvo em `src/`                                  | `feat/epic-4-a11y-pwa-polish` → `main`   | 19:30 – 20:45            |
+| **Épico 5A — Domínio do Dossiê de Consulta, SVG Estático, Exportador HTML/Áudio & i18n**        | **Carbon (Medium)** ou **Pro** _(lógica pura + anti-XSS)_   | **Sim (`flash`):** popular namespace `dossier.*` em `pt-BR.json`                                      | `LOGBOOK.md` (última) + `HistoryAnalyzer`/`SummaryBuilder` + `specs/epic-5...` (Seções 1–3) | `feat/epic-5a-dossier-domain-exporters` → `main` | Pós-MVP / Evolutivo      |
+| **Épico 5B — Construtor Seletivo W3C COGA em `/historico`, Modo Consulta Tela & Print A4**      | **Neon (Medium)** ou **Carbon (Medium)**                    | Não necessário (`pt-BR.json` já populado no 5A)                                                       | `LOGBOOK.md` (última) + `ConsultationDossier.ts` + `HistoryView.tsx` + `specs/epic-5...` (Seções 4–5) | `feat/epic-5b-dossier-ui-print` → `main` | Pós-MVP / Evolutivo      |
 | **Fase Final — Roteiro de Vídeo (3 min) & Estrutura do Pitch Deck**                             | **Carbon (High / Medium)**                                  | Não necessário                                                                                        | `README.md` + `LOGBOOK.md`                                                          | `docs/pitch-assets` (opcional)           | Paralelo / 20:45 – 23:30 |
 
 ---
@@ -109,3 +111,28 @@ Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro H
 - [x] **T4.1 — Ícones PWA & Manifesto Offline:** Gerar os ícones PNG `180/192/512px` a partir do vetor oficial já integrado (`<SinaliaLogo />` / `public/favicon.svg` / `docs/brand/sinalia-logo-oficial.jpg`) e configurar `manifest.webmanifest` / cache offline básico.
 - [x] **T4.2 — Auditoria Pente-Fino de Acessibilidade e Textos:** Conferir hierarquia de `<h1>`–`<h3>` nas 10 rotas, navegação integral por `Tab`/`Shift+Tab`/`Esc`, zero strings hardcoded fora de `pt-BR.json`, zoom `200%` sem scroll horizontal em viewport `360px` e layout de impressão `@media print`.
 - [x] **T4.3 — Ensaio do "Caminho Feliz" do Pitch + Deploy Final:** Validar o fluxo completo da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code por câmera de celular real).
+
+---
+
+### [ ] Épico 5A — Domínio do Dossiê Seletivo para Consulta, Exportadores Offline e Léxico (`5A`)
+
+**Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para chaves `dossier.*` em `pt-BR.json`  
+**Teto de leitura:** Apenas `LOGBOOK.md` (última entrada), `HistoryAnalyzer.ts`, `SummaryBuilder.ts` e **Seções 1 a 3** de `docs/specs/epic-5-consultation-dossier.md` (zero leitura de Views React)  
+**Branch:** `feat/epic-5a-dossier-domain-exporters`
+
+- [ ] **T5A.1 — Contratos Canônicos & Chaves i18n (`dossier.*`):** Criar `src/domain/entities/ConsultationDossier.ts` (100% retrocompatível com `sinalia_app_state_v1`) e delegar via subagente `flash` a inserção do namespace `dossier.*` em `src/infrastructure/i18n/pt-BR.json`.
+- [ ] **T5A.2 — Builders Determinísticos de Domínio & SVG Estático:** Implementar `ConsultationDossierBuilder` (recorte por período/datas específicas, agrupamento diário, presets rápidos sem violar *Opt-In* LGPD de notas/áudios, transparência de escopo `integral` vs. `selecionado pelo titular` e relatório `.txt` detalhado) + `DossierStaticSvgBuilder` (SVG puro com alto contraste e lacunas neutras).
+- [ ] **T5A.3 — Exportador HTML Autossuficiente (SVG + Áudios Offline) & Testes Vitest:** Implementar `DossierHtmlExporter` (pacote `.html` único offline com escape anti-XSS, validação estrita de `data:audio/...` e players `<audio controls>` embutidos) e `DossierFileDownloader` (`.html`, `.txt` e áudio individual `.webm`/`.wav`), com suíte Vitest cobrindo *Opt-In* LGPD, recorte parcial, lacunas neutras e bloqueio XSS + merge `--no-ff` na `main`.
+
+---
+
+### [ ] Épico 5B — Interface Seletiva W3C COGA em `/historico`, Modo Consulta em Tela e Impressão A4 (`5B`)
+
+**Modelo sugerido:** `Neon (Medium)` ou `Carbon (Medium)` (toda a lógica de domínio e chaves `pt-BR.json` já prontas no `5A`)  
+**Teto de leitura:** Apenas `LOGBOOK.md` (última entrada), `ConsultationDossier.ts`, `ConsultationDossierBuilder.ts`, `HistoryView.tsx` e **Seções 4 e 5** de `docs/specs/epic-5-consultation-dossier.md`  
+**Branch:** `feat/epic-5b-dossier-ui-print`
+
+- [ ] **T5B.1 — Divulgação Progressiva & Construtor Seletivo em 4 Blocos (`DossierBuilderPanel.tsx`):** Integrar seletor `Resumo Rápido (.txt — 8 linhas)` vs. `Dossiê Detalhado e Seletivo` em `HistoryView.tsx` e construir os 4 passos acessíveis (seleção de dias/horários específicos com contador `role="status"`, chips de pauta para consulta, curadoria *Opt-In* individual de anotações escritas e áudios com pré-escuta `<audio controls>` e aviso de aparelho compartilhado).
+- [ ] **T5B.2 — Modo Apresentação Presencial (`DossierScreenModal.tsx`):** Implementar visualização de consultório em tela cheia via `FocusTrapModal` (`Esc` devolvendo foco ao botão acionador) com pauta no topo, gráfico SVG, episódios curados e reprodução imediata dos áudios autorizados.
+- [ ] **T5B.3 — Folha de Impressão A4 / Salvar PDF (`DossierPrintSheetA4.tsx`):** Implementar layout `@media print` dedicado (`.sinalia-print-only`) em preto sobre branco com SVG vetorial estático, `break-inside: avoid` nos episódios e selos documentais para os registros de voz anexados.
+- [ ] **T5B.4 — Portão de Qualidade & Auditoria WCAG/Responsiva:** Validar ausência de estouros entre `360px` (zoom `200%`), `768px–1024px` (Sidebar aberta) e desktop, rodar `npm run typecheck`, `npm run test` e `npm run build` sem erros, atualizar `TASKS.md` e `LOGBOOK.md`, commitar e fazer merge `--no-ff` na `main`.
