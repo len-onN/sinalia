@@ -190,3 +190,53 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 - `docs/LOGBOOK.md`
 - `README.md`
 - `AGENTS.md`
+
+---
+
+## [2026-12-14 20:15] Épico 5A — Domínio do Dossiê Seletivo para Consulta, SVG Estático, Exportadores Offline e Léxico
+
+- **Status:** Concluído (`100%` — T5A.1 a T5A.3)
+- **Branch:** `feat/epic-5a-dossier-domain-exporters` (criada a partir da `main` atualizada com a documentação do Épico 5)
+- **Modelo utilizado:** Gemini 4 Carbon (High) + Subagente Flash (`dossier.*` em `pt-BR.json`)
+
+### Entregas Realizadas
+1. **Contratos Canônicos & Cobertura Léxica `dossier.*` (T5A.1):**
+   - Criado `src/domain/entities/ConsultationDossier.ts` com todos os contratos da Seção 2 (`ConsultationExportMode`, `DossierQuickPreset`, `DossierAudioExportMode`, `ConsultationTopicChipId`, `ConsultationDossierConfig`, `DossierDayGroup`, `DossierCuratedEpisode`, `ConsultationDossierPayload` e fábrica `createDefaultConsultationDossierConfig` com *Opt-In* LGPD vazio por padrão), mantendo `sinalia_app_state_v1` 100% intacto.
+   - Adicionadas 128 chaves `dossier.*` em `src/infrastructure/i18n/pt-BR.json` via subagente `flash`, cobrindo modos de exportação, passos 1 a 4, presets rápidos, dias da semana, chips de pauta clínica, controles *Opt-In* LGPD, avisos de transparência/aparelho compartilhado e rótulos do documento exportado.
+2. **Serviços Puros de Domínio & Renderizador SVG Vetorial Estático (T5A.2):**
+   - Implementado `src/domain/services/ConsultationDossierBuilder.ts` (zero dependência de React/DOM) com filtragem por período ou intervalo fechado `[customStartDate, customEndDate]` (com inversão automática se `start > end`), agrupamento diário (`groupCandidatesByDay`), presets rápidos (`applyQuickPreset` / `applyPresetToConfig`) que jamais preenchem `selectedTextNoteIds` ou `selectedAudioNoteIds`, cálculo de `subsetAnalysis` preservando lacunas neutras entre o primeiro e o último dia do recorte, declaração explícita de transparência (`integral` vs. `selecionado pelo titular`) e geração completa de `detailedPlainText`.
+   - Implementado `src/domain/services/DossierStaticSvgBuilder.ts` gerando SVG puro (`viewBox="0 0 680 260"`, alto contraste `#FFFFFF` / `#1B5E5A` / `#B4651E` / `#1C2423`, legenda embutida no rodapé e quebra real de segmentos `M` no `<path>` da linha de energia em dias com `hasRecords === false`, sem queda a zero).
+3. **Exportador HTML5 Offline Autossuficiente, Downloader de Áudio & Testes Vitest (T5A.3):**
+   - Implementados `src/infrastructure/dossier/DossierHtmlExporter.ts` e `src/infrastructure/dossier/DossierFileDownloader.ts` gerando pacote `.html` único 100% offline (zero CDN/links externos), com escape estrito anti-XSS (`escapeHtml`), validação por lista branca `sanitizeSafeAudioDataUrl` (`data:audio/(webm|ogg|wav|x-wav|mp4|mpeg)`), players `<audio controls preload="metadata">` + link de download individual (`sinalia-audio-YYYY-MM-DD-HHmm.{ext}`), modo `metadata_only`, botão `window.print()` oculto em `@media print` e conversão segura para `Blob` binário.
+   - Criadas as suítes `src/domain/services/ConsultationDossierBuilder.test.ts` e `src/infrastructure/dossier/DossierHtmlExporter.test.ts`.
+   - Portão de qualidade aprovado `100%`: `npm run typecheck`, `npm run test` (12 arquivos / 43 testes passando) e `npm run build`.
+
+### Handoff para a Próxima Sessão (Épico 5B)
+- **Próximo passo imediato:** Executar o **Épico 5B** (`feat/epic-5b-dossier-ui-print`) lendo apenas as Seções 4 e 5 de `docs/specs/epic-5-consultation-dossier.md`, `ConsultationDossier.ts`, `ConsultationDossierBuilder.ts` e `HistoryView.tsx` para integrar `DossierBuilderPanel.tsx`, `DossierScreenModal.tsx` e `DossierPrintSheetA4.tsx` na rota `/historico`.
+
+---
+
+## [2026-12-15 05:28] Épico 5B — Interface Seletiva W3C COGA em `/historico`, Modo Consulta em Tela e Impressão A4/PDF
+
+- **Status:** Concluído (`100%` — T5B.1 a T5B.4)
+- **Branch:** `feat/epic-5b-dossier-ui-print` (criada a partir de `feat/epic-5a-dossier-domain-exporters` e publicada no remoto sem merge na `main`, preservando a produção atual até validação local)
+- **Modelo utilizado:** Gemini 4 Carbon (Medium)
+
+### Entregas Realizadas
+1. **Divulgação Progressiva & Construtor Seletivo em 4 Blocos (`DossierBuilderPanel.tsx` — T5B.1):**
+   - Integrado `SegmentedScale<ConsultationExportMode>` na seção de exportação de `HistoryView.tsx`, preservando o **Resumo Rápido (`.txt` — 8 linhas)** como padrão de 1 clique e revelando sob demanda o **Dossiê Detalhado e Seletivo**.
+   - Implementados os 4 blocos lineares com hierarquia estrita `<h3>` sob o `<h2>` da seção:
+     - **Passo 1:** atalhos rápidos (`Todos do período`, `Dias de maior desgaste`, `Com anotação ou áudio`, `Limpar seleção`), filtro opcional de datas específicas (`<input type="date">` com `min-w-0` e rótulos explícitos), contador vivo calmo (`role="status"`, `aria-live="polite"`) e seleção agrupada por dia (`DossierDayGroup`) com expansão individual por horário quando há 2+ registros no mesmo dia.
+     - **Passo 2:** 6 `SelectableChip` de pauta prioritária para consulta + `<textarea>` livre + 4 `SelectableChip` dos blocos estruturais e seletor da série secundária do gráfico.
+     - **Passo 3:** curadoria privada *Opt-In* estrita (LGPD) de anotações escritas e gravações de voz iniciando 100% desmarcadas, atalho `"Desmarcar todas as notas e áudios"`, prévia textual, player `<audio controls>` inline para pré-escuta, download individual do áudio e escolha entre player offline embutido no `.html` ou metadado documental.
+     - **Passo 4:** aviso preventivo em `session.sharedDevice === true` e grade responsiva (`grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3`) sem estouros entre `360px` (zoom `200%`), `768px–1024px` (Sidebar aberta) e desktop para Modo Consulta em Tela, pacote `.html` offline, Impressão A4/PDF e Cópia/Download `.txt`.
+2. **Modo Apresentação Presencial (`DossierScreenModal.tsx` — T5B.2):**
+   - Visualização de consultório em tela cheia via `FocusTrapModal` (`fullscreen`, fechamento com `Esc` devolvendo foco exato ao botão acionador), destacando no topo a transparência do recorte e o quadro **"Pauta / O que quero conversar hoje"**, seguidos de resumo executivo, gráfico SVG vetorial, tabela diária semântica, padrões/estratégias que ajudaram e episódios curados com áudios reproduzíveis na hora.
+3. **Folha de Impressão A4 / Salvar PDF (`DossierPrintSheetA4.tsx` — T5B.3):**
+   - Folha dedicada `.sinalia-print-only` (`#FFFFFF` / `#000000`, ocultando `.sinalia-screen-only` em `@media print` quando o modo detalhado está ativo), incorporando o SVG vetorial estático de alto contraste (`DossierStaticSvgBuilder` com quebras reais `M` em lacunas neutras), `break-inside: avoid` nos episódios e selo documental explícito (`[Registro de voz gravado em DD/MM/AAAA às HH:mm — reproduzível na versão HTML digital ou no dispositivo do titular]`) para áudios autorizados, preservando o único `<h1>` da rota `/historico`.
+4. **Validação, Léxico & Portão de Qualidade (T5B.4):**
+   - Adicionadas 20 chaves complementares `dossier.*` em `src/infrastructure/i18n/pt-BR.json` (100% zero hardcode no JSX e zero `<div/span onClick>`) e criada suíte `src/presentation/components/dossier/DossierComponents.test.tsx`.
+   - `npm run typecheck`, `npm run test` (13 arquivos / 45 testes passando, incluindo `pwaAndA11yAudit.test.ts` e `DossierComponents.test.tsx`) e `npm run build` aprovados `100%` sem erros.
+
+### Estado para Revisão Local
+- Todo o ciclo do **Épico 5 (`5A` + `5B`)** encontra-se consolidado na branch `feat/epic-5b-dossier-ui-print`, pronto para validação local (`npm run dev` / `npm run preview`) antes da decisão de merge `--no-ff` na `main` (auto-deploy).
