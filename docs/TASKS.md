@@ -114,15 +114,15 @@ Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro H
 
 ---
 
-### [ ] Épico 5A — Domínio do Dossiê Seletivo para Consulta, Exportadores Offline e Léxico (`5A`)
+### [x] Épico 5A — Domínio do Dossiê Seletivo para Consulta, Exportadores Offline e Léxico (`5A`)
 
 **Modelo sugerido:** `Carbon (Medium)` ou `Pro` + subagente `flash` para chaves `dossier.*` em `pt-BR.json`  
 **Teto de leitura:** Apenas `LOGBOOK.md` (última entrada), `HistoryAnalyzer.ts`, `SummaryBuilder.ts` e **Seções 1 a 3** de `docs/specs/epic-5-consultation-dossier.md` (zero leitura de Views React)  
 **Branch:** `feat/epic-5a-dossier-domain-exporters`
 
-- [ ] **T5A.1 — Contratos Canônicos & Chaves i18n (`dossier.*`):** Criar `src/domain/entities/ConsultationDossier.ts` (100% retrocompatível com `sinalia_app_state_v1`) e delegar via subagente `flash` a inserção do namespace `dossier.*` em `src/infrastructure/i18n/pt-BR.json`.
-- [ ] **T5A.2 — Builders Determinísticos de Domínio & SVG Estático:** Implementar `ConsultationDossierBuilder` (recorte por período/datas específicas, agrupamento diário, presets rápidos sem violar *Opt-In* LGPD de notas/áudios, transparência de escopo `integral` vs. `selecionado pelo titular` e relatório `.txt` detalhado) + `DossierStaticSvgBuilder` (SVG puro com alto contraste e lacunas neutras).
-- [ ] **T5A.3 — Exportador HTML Autossuficiente (SVG + Áudios Offline) & Testes Vitest:** Implementar `DossierHtmlExporter` (pacote `.html` único offline com escape anti-XSS, validação estrita de `data:audio/...` e players `<audio controls>` embutidos) e `DossierFileDownloader` (`.html`, `.txt` e áudio individual `.webm`/`.wav`), com suíte Vitest cobrindo *Opt-In* LGPD, recorte parcial, lacunas neutras e bloqueio XSS + merge `--no-ff` na `main`.
+- [x] **T5A.1 — Contratos Canônicos & Chaves i18n (`dossier.*`):** Criar `src/domain/entities/ConsultationDossier.ts` (100% retrocompatível com `sinalia_app_state_v1`) e delegar via subagente `flash` a inserção do namespace `dossier.*` em `src/infrastructure/i18n/pt-BR.json`.
+- [x] **T5A.2 — Builders Determinísticos de Domínio & SVG Estático:** Implementar `ConsultationDossierBuilder` (recorte por período/datas específicas, agrupamento diário, presets rápidos sem violar *Opt-In* LGPD de notas/áudios, transparência de escopo `integral` vs. `selecionado pelo titular` e relatório `.txt` detalhado) + `DossierStaticSvgBuilder` (SVG puro com alto contraste e lacunas neutras).
+- [x] **T5A.3 — Exportador HTML Autossuficiente (SVG + Áudios Offline) & Testes Vitest:** Implementar `DossierHtmlExporter` (pacote `.html` único offline com escape anti-XSS, validação estrita de `data:audio/...` e players `<audio controls>` embutidos) e `DossierFileDownloader` (`.html`, `.txt` e áudio individual `.webm`/`.wav`), com suíte Vitest cobrindo *Opt-In* LGPD, recorte parcial, lacunas neutras e bloqueio XSS + merge `--no-ff` na `main`.
 
 ---
 
