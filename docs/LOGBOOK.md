@@ -165,3 +165,28 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 ### Status Final de Engenharia do Protótipo
 - Todos os Épicos de software (**Fase 0, Épico 1, Épico 2, Épico 3A, Épico 3B e Épico 4**) concluídos e integrados na `main`.
 - **Próximo passo (Fase Final):** Consolidação do Pitch Deck e gravação do Vídeo Pitch (até 3 minutos) demonstrando o caminho feliz da Persona Alex na URL pública HTTPS (incluindo leitura do QR Code `/crise/demo`).
+
+---
+
+## [2026-12-14 19:56] Projeto Arquitetural e Governança do Épico 5 — Dossiê Seletivo para Consulta (ADR-06)
+
+- **Status:** Especificação e Governança Concluídas (`100%` — pronto para execução fatiada em `5A` e `5B`)
+- **Branch:** `docs/epic-5-consultation-dossier`
+- **Modelo utilizado:** Gemini 4 Carbon (High)
+
+### Decisões Arquiteturais e de Produto Registradas (`ADR-06`)
+1. **Divulgação Progressiva em `/historico` (Zero Inflação de Rotas W3C COGA):** A seção de exportação de `/historico` preserva o **Resumo Rápido (`.txt` — 8 linhas)** como modo padrão de 1 clique e adiciona a opção **Dossiê Detalhado e Seletivo** com construtor linear em 4 passos (`src/presentation/components/dossier/`), mantendo intactas as 10 rotas do `AppShell` e o schema persistido `sinalia_app_state_v1`.
+2. **Privacidade por Padrão (*Opt-In* Granular LGPD) e Transparência Anti-Viés Clínico:** Todas as anotações escritas (`notaTexto`) e gravações de voz (`notaAudioUrl`) iniciam desmarcadas (`false`), exigindo seleção explícita item a item com pré-visualização/pré-escuta. O cabeçalho de todas as saídas declara explicitamente se os dados representam o período integral ou um recorte de dias específicos curado pelo titular.
+3. **Pacote `.html` Autossuficiente 100% Offline para Gráficos e Áudios (Zero Servidor / Zero Custo):** Aproveitando que os áudios já residem localmente em Base64 Data URL (`data:audio/...`) e o gráfico é vetorial (SVG), `DossierHtmlExporter` gera um único arquivo `.html` autônomo (com sanitização anti-XSS estrita e validação de MIME `data:audio/`) contendo o gráfico SVG de alto contraste, a pauta da consulta, os episódios escolhidos e players `<audio controls>` reproduzíveis offline em qualquer celular ou computador do profissional — complementado por **Modo Consulta em Tela** (`FocusTrapModal`), **Impressão A4 / Salvar PDF** (`@media print`) e **Download individual de áudio**.
+4. **Fatiamento em `Épico 5A` e `Épico 5B` para Otimização `Tokens × Modelo × Contexto`:**
+   - **Épico 5A (`feat/epic-5a-dossier-domain-exporters`, `Carbon Medium` + subagente `flash`):** lê apenas as Seções 1–3 de `docs/specs/epic-5-consultation-dossier.md` (zero leitura de Views React) para entregar contratos, `ConsultationDossierBuilder`, `DossierStaticSvgBuilder`, `DossierHtmlExporter`, `DossierFileDownloader`, chaves `dossier.*` em `pt-BR.json` e suíte Vitest.
+   - **Épico 5B (`feat/epic-5b-dossier-ui-print`, `Neon Medium` ou `Carbon Medium`):** lê apenas as Seções 4–5 da spec para construir `DossierBuilderPanel`, `DossierScreenModal` e `DossierPrintSheetA4` e integrá-los em `HistoryView.tsx`.
+
+### Artefatos Criados / Atualizados na Branch `docs/epic-5-consultation-dossier`
+- `docs/specs/epic-5-consultation-dossier.md`
+- `docs/ARCHITECTURE.md`
+- `docs/TASKS.md`
+- `docs/SESSION_PROMPT.md`
+- `docs/LOGBOOK.md`
+- `README.md`
+- `AGENTS.md`

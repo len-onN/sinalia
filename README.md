@@ -23,7 +23,7 @@
 | :--- | :--- | :--- |
 | **1. Entrada Leve, Guia Multimodal e Design Antipunitivo** | `/entrar`, `/inicio`, `/`, `/ajustes` | Acesso imediato *Local-First* sem cadastro obrigatório, mapeamento opcional em 30s (5 cartões), Modo Pausa/Hiperfoco, 3 temas sensoriais, Guia sempre aberto sem travas e zero *streaks*. |
 | **2. Check-in Multimodal (*Body-First*) + Motor JITAI** | `/checkin` | 3 modos adaptados à energia do momento (Relâmpago 10s, Corpo & Ambiente, Energia & Esforço Social), diário por texto ou voz (60s), opção explícita para alexitimia e sugestão pós-registro determinística e explicável. |
-| **3. Histórico Consciente e Resumo para Consulta** | `/historico` | Visualização longitudinal com alternância em 1 toque entre gráfico SVG de baixo ruído e tabela HTML semântica, síntese descritiva sem "caixa-preta", ressalvas interpretativas fixas e resumo `.txt` exportável para levar ao profissional de saúde. |
+| **3. Histórico Consciente e Dossiê Seletivo para Consulta** | `/historico` | Visualização longitudinal com alternância em 1 toque entre gráfico SVG de baixo ruído e tabela HTML semântica, síntese descritiva explicável, resumo rápido `.txt` (8 linhas) e **Dossiê Seletivo para Consulta** (recorte por dias específicos, pauta de tópicos clínicos, curadoria *Opt-In* LGPD de anotações escritas e notas de voz, Modo Consulta em tela, impressão A4/PDF e pacote `.html` único offline com gráfico SVG e players `<audio>` embutidos). |
 | **4. Biblioteca Segura Multidimensional** | `/biblioteca` | 8 estratégias fisiológicas e sensoriais de baixo risco adaptáveis em tempo real a 3 estilos comunicacionais (*Direto e curto*, *Técnico e sistêmico*, *Tátil e processual*), com contraindicações, estados paralelos e protocolo *"E se eu testei e piorou?"*. |
 | **5. Comunicação Portátil e Contingência em Crise** | `/cartoes`, `/crise`, `/crise/demo` | 7 modelos editáveis de acomodação cotidiana com *Modo Balcão* offline + Plano de Crise em 3 degraus e 5 camadas de contingência (Folha A4 + Folheto "sanfoninha" via `@media print`, PNG de tela de bloqueio via Canvas, link curto, cartão offline com botões `SIM / NÃO / PRECISO SAIR` e página pública isolada via QR Code revogável). |
 
@@ -41,8 +41,8 @@
 
 ## 4. Stack Tecnológica e Arquitetura
 
-- **Frontend & UI:** React 19 + TypeScript + Vite + Tailwind CSS
-- **Estado & Persistência *Local-First*:** Zustand (`persist` sob chave versionada `sinalia_app_state_v1`)
+- **Frontend & PWA Offline:** React 18 + TypeScript + Vite + Tailwind CSS + Manifesto Web App + Service Worker com pré-cache automático dos bundles de produção
+- **Estado & Persistência *Local-First*:** Zustand (repositório desacoplado sob chave única versionada `sinalia_app_state_v1`)
 - **Roteamento:** React Router (`BrowserRouter` com rewrites SPA para URLs limpas no QR Code)
 - **Ícones & QR Code:** `lucide-react` (licença MIT) + `qrcode.react` (baixa densidade, correção M/Q)
 - **Testes Automatizados:** Vitest (testes unitários determinísticos da camada `domain/`)
@@ -52,16 +52,18 @@ Consulte a documentação completa de engenharia na pasta [`docs/`](docs/ARCHITE
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Arquitetura Limpa em 3 camadas, Design Patterns, contratos TypeScript e diretrizes de identidade/logo.
 - [`docs/TASKS.md`](docs/TASKS.md) — Backlog por Épicos, matriz de governança de tokens/modelos e fluxo Git.
 - [`docs/LOGBOOK.md`](docs/LOGBOOK.md) — Diário de bordo do desenvolvimento.
-- [`docs/SESSION_PROMPT.md`](docs/SESSION_PROMPT.md) — Prompt padronizado para inicialização enxuta de sessões de desenvolvimento.
+- [`docs/SESSION_PROMPT.md`](docs/SESSION_PROMPT.md) — Prompts padronizados e segmentados (`1` a `5B`) para inicialização enxuta de sessões de desenvolvimento.
+- [`docs/specs/epic-5-consultation-dossier.md`](docs/specs/epic-5-consultation-dossier.md) — Especificação de UX/COGA, curadoria granular LGPD e arquitetura offline do Dossiê Seletivo para Consulta.
 
 ---
 
 ## 5. Roadmap Evolutivo
 
-1. **Etapa Atual — Protótipo Funcional Navegável (1 Perfil Autônomo):** Persistência local com persona demonstrativa pré-carregada (*Alex*), 10 rotas navegáveis, acessibilidade WCAG 2.2/COGA desde o primeiro commit e dicionário textual desacoplado (`useText`).
-2. **Fase 1 — MVP Autônomo:** Ciclos de Design Participativo com pessoas autistas, modo offline PWA integral, vídeos curtos legendados em estilos cognitivos paralelos, customização lexical pelo usuário (*"Meu Vocabulário"*) e autoavaliações abertas opcionais (CAT-Q / MAIA-2).
-3. **Fase 2 — Ponte Clínica Opcional e Biblioteca Comunitária Curada (RBAC):** Compartilhamento seletivo com terapeutas sob contrato explícito e consentimento granular LGPD, sem expectativa de plantão 24h.
-4. **Fase 3 — Camada Territorial, Negócios Inclusivos e Estudo SUS:** Guias práticos para estabelecimentos com compartilhamento efêmero de preferências, mapa colaborativo de refúgios sensoriais e estudo de interoperabilidade com a saúde pública.
+1. **Etapa Concluída — Núcleo Autônomo PWA (Épicos 1 a 4 — 10 Rotas):** Persistência local com persona demonstrativa pré-carregada (*Alex*), 10 rotas navegáveis, PWA instalável com funcionamento offline, acessibilidade WCAG 2.2/COGA auditada e dicionário textual `100%` externalizado (`useText`).
+2. **Extensão Arquitetada — Dossiê Seletivo para Consulta (Épicos 5A e 5B):** Evolução da ponte clínica controlada pelo titular diretamente no modelo *Local-First* (seleção de dias específicos, pauta para consulta, inclusão *Opt-In* de anotações escritas e áudios gravados, visualização presencial/A4 e pacote `.html` offline autossuficiente sem servidor intermediário).
+3. **Fase 1 — MVP Participativo Expandido:** Ciclos de Design Participativo com pessoas autistas, vídeos curtos legendados em estilos cognitivos paralelos, interface de customização lexical pelo usuário (*"Meu Vocabulário"*) e autoavaliações abertas opcionais (CAT-Q / MAIA-2).
+4. **Fase 2 — Ponte Clínica Sincronizada Opcional e Biblioteca Comunitária Curada (RBAC):** Compartilhamento remoto criptografado com terapeutas sob contrato explícito e consentimento granular LGPD, sem expectativa de plantão 24h.
+5. **Fase 3 — Camada Territorial, Negócios Inclusivos e Estudo SUS:** Guias práticos para estabelecimentos com compartilhamento efêmero de preferências, mapa colaborativo de refúgios sensoriais e estudo de interoperabilidade com a saúde pública.
 
 ---
 

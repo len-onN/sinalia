@@ -14,9 +14,9 @@ description: Regras arquiteturais, de acessibilidade (WCAG 2.2 / W3C COGA), i18n
 - Para tarefas volumosas e puramente declarativas/mecânicas (ex.: gerar grandes dicionários JSON ou dados estáticos de seed já descritos na spec), delegue via `invoke_subagent` com `Model: "flash"` para economizar tokens do chat principal.
 
 ## 2. Arquitetura Limpa Pragmática (3 Camadas)
-- `src/domain/`: Entidades, tipos do estado (`AppState`), regras determinísticas puras (`JitaiEngine`, `HistoryAnalyzer`, `ConsultationSummaryBuilder`, `CardMessageBuilder`). **Zero** dependência de React ou DOM.
-- `src/infrastructure/`: Persistência (`LocalStorageStateRepository` sob chave única `sinalia_app_state_v1`), `BrowserAudioRecorder` (`MediaRecorder` + fallback demo), `LockScreenCanvasExporter` (HTML5 Canvas PNG), dicionário `locales/pt-BR.json` e resolvedor léxico.
-- `src/presentation/`: Store Zustand (`useAppStore`), hook `useText(key)`, primitivos acessíveis reutilizáveis, `AppShell` responsivo e as 10 telas (`views/`).
+- `src/domain/`: Entidades, tipos do estado (`AppState`, `ConsultationDossier`), regras determinísticas puras (`JitaiEngine`, `HistoryAnalyzer`, `ConsultationSummaryBuilder`, `ConsultationDossierBuilder`, `DossierStaticSvgBuilder`, `CardMessageBuilder`, `CrisisPlanService`). **Zero** dependência de React ou DOM.
+- `src/infrastructure/`: Persistência (`LocalStorageRepository` sob chave única `sinalia_app_state_v1`), `AudioRecorderAdapter` (`MediaRecorder` + fallback WAV demo), `LockScreenCanvasExporter` (HTML5 Canvas PNG), exportadores offline do Dossiê (`DossierHtmlExporter` com escape anti-XSS + `<audio>` DataURL, `DossierFileDownloader`), Service Worker PWA, dicionário `i18n/pt-BR.json` e resolvedor léxico.
+- `src/presentation/`: Store Zustand (`useAppStore`), hook `useText(key)`, primitivos acessíveis reutilizáveis, subcomponentes modulares (`crisis/`, `history/`, `dossier/`), `AppShell` responsivo e as 10 telas (`views/`).
 
 ## 3. Textos Externalizados e Customização Lexical (Zero Hardcode)
 - **Proibido** fixar strings visíveis diretamente no JSX/TSX.

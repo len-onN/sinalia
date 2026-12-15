@@ -13,12 +13,16 @@ src/
 ├── domain/                          # Camada Pura de Negócio (Zero React / Zero DOM)
 │   ├── entities/
 │   │   ├── AppState.ts              # Contratos canônicos do estado e entidades
+│   │   ├── ConsultationDossier.ts   # Contratos de curadoria seletiva LGPD para consulta (Épico 5)
 │   │   ├── LibraryCard.ts           # Modelo das 8 cartas multidimensionais
 │   │   └── PreferenceTemplate.ts    # Modelo dos 7 templates e cartões do usuário
 │   ├── services/
 │   │   ├── JitaiEngine.ts           # Specification + Strategy Pattern (6 classes pós-check-in)
 │   │   ├── HistoryAnalyzer.ts       # Coocorrências, sinais frequentes e desgaste acumulado
-│   │   ├── SummaryBuilder.ts        # Builder Pattern para o resumo clínico exportável (.txt)
+│   │   ├── SummaryBuilder.ts        # Builder Pattern para o resumo clínico rápido (.txt 8 linhas)
+│   │   ├── ConsultationDossierBuilder.ts # Curadoria por dias/notas/áudios + transparência de recorte (Épico 5)
+│   │   ├── DossierStaticSvgBuilder.ts    # Serializador SVG puro de alto contraste p/ HTML e A4 (Épico 5)
+│   │   ├── CrisisPlanService.ts     # Regras determinísticas de token público, telefones e Degrau 1
 │   │   └── CardMessageBuilder.ts    # Builder Pattern para mensagem de preferência (tom + autismo)
 │   └── data/
 │       ├── libraryCardsCatalog.ts   # Metadados estruturais das 8 cartas (chaves i18n + regras)
@@ -29,9 +33,15 @@ src/
 │   ├── storage/
 │   │   ├── IStateRepository.ts      # Interface de repositório (preparada para futuro Backend/API)
 │   │   └── LocalStorageRepository.ts# Implementação local sob chave única 'sinalia_app_state_v1'
-│   ├── media/
-│   │   ├── AudioRecorderAdapter.ts  # MediaRecorder API (60s) + fallback demonstrativo seguro
-│   │   └── LockScreenExporter.ts    # Gerador HTML5 Canvas → PNG vertical de alto contraste
+│   ├── audio/
+│   │   └── AudioRecorderAdapter.ts  # MediaRecorder API (60s) + fallback WAV demonstrativo seguro
+│   ├── canvas/
+│   │   └── LockScreenCanvasExporter.ts # Gerador HTML5 Canvas → PNG vertical 1080×1920
+│   ├── dossier/                     # Exportadores offline do Dossiê de Consulta (Épico 5)
+│   │   ├── DossierHtmlExporter.ts   # Gera HTML5 único autossuficiente (SVG + <audio> DataURL + anti-XSS)
+│   │   └── DossierFileDownloader.ts # Download local de .html, .txt detalhado e áudio individual
+│   ├── pwa/
+│   │   └── registerServiceWorker.ts # Registro de Service Worker offline em produção
 │   └── i18n/
 │       ├── pt-BR.json               # Dicionário único estruturado por namespaces semânticos
 │       └── LexiconResolver.ts       # Resolvedor em 2 camadas: lexiconOverrides[k] ?? ptBR[k]
@@ -44,9 +54,10 @@ src/
 │   │   └── useThemeSync.ts          # Sincroniza tema, escala rem e reduced-motion no <html>
 │   ├── components/
 │   │   ├── a11y/                    # SkipLink, LiveAnnouncer (polite/assertive), FocusTrapModal
-│   │   ├── primitives/              # SegmentedScale (zero slider), SelectableChip, JiTHintCard
-│   │   ├── brand/                   # SinaliaLogo (SVG vetorial adaptável a currentColor)
-│   │   ├── charts/                  # LongitudinalSvgChart + LongitudinalHtmlTable
+│   │   ├── primitives/              # SegmentedScale (zero slider), SelectableChip
+│   │   ├── brand/                   # SinaliaLogo (SVG vetorial adaptável a variáveis de tema)
+│   │   ├── history/                 # LongitudinalSvgChart + LongitudinalHtmlTable
+│   │   ├── dossier/                 # DossierBuilderPanel, DossierScreenModal, DossierPrintSheetA4 (Épico 5)
 │   │   ├── crisis/                  # CalmVisualTimer, OfflineCrisisFullscreen, CrisisPrintSheetA4
 │   │   └── layout/                  # AppShell (Header + BottomNav <768px / Sidebar >=768px)
 │   └── views/                       # As 10 Telas (1 componente de rota por tela)
@@ -70,8 +81,8 @@ src/
 1. **Specification & Strategy Pattern (`JitaiEngine`):**
    - Cada uma das 6 classes de estado pós-check-in (*Hiperativação*, *Sobrecarga Sensorial*, *Neblina/Alexitimia*, *Inquietação*, *Bateria Crítica*, *Desgaste Acumulado*) é encapsulada como uma regra determinística (`IJitaiRule`) com `matches(current, recentHistory)` e `recommend(context, feedback)`.
    - Aplica travas de segurança explícitas (ex.: ocultar *Água fria* `#2` quando `contexto` inclui `transporte` ou `sem_espaco_privado`; ocultar esforço motor `#3`/`#6` em bateria crítica; forçar texto curto em `cargaSensorial >= 4`) e retorna a frase literal de explicabilidade.
-2. **Builder Pattern (`SummaryBuilder` e `CardMessageBuilder`):**
-   - Constrói saídas textuais determinísticas passo a passo (o resumo clínico `.txt` com contagens/médias reais do período filtrado e o texto pré-preenchido dos cartões de preferência combinando tom `cordial | direto`, abertura opcional de autismo e chips marcados).
+2. **Builder Pattern (`SummaryBuilder`, `CardMessageBuilder`, `ConsultationDossierBuilder` e `DossierHtmlExporter`):**
+   - Constrói saídas textuais e documentais determinísticas passo a passo: o resumo clínico rápido `.txt` (8 linhas), a mensagem pré-preenchida dos cartões de preferência (tom `cordial | direto` + abertura opcional de autismo + chips) e o **Dossiê Seletivo para Consulta** (recorte granular de dias/episódios com declaração explícita de escopo contra viés clínico, inclusão *Opt-In* LGPD de anotações escritas e notas de voz, SVG vetorial estático e pacote `.html` único autossuficiente 100% offline com sanitização anti-XSS).
 3. **Repository & Adapter Pattern (`IStateRepository`, `AudioRecorderAdapter`):**
    - Os componentes React jamais chamam `window.localStorage` ou `MediaRecorder` diretamente. Isso permite substituir a persistência local por sincronização em nuvem (Fase 1/2) sem tocar nas telas, além de garantir fallback funcional imediato em navegadores sem permissão de microfone.
 4. **Two-Tier Dictionary Resolver (`LexiconResolver` / `useText`):**
