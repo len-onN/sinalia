@@ -213,3 +213,30 @@ Registro cronológico conciso das decisões arquiteturais (ADRs), entregas por s
 
 ### Handoff para a Próxima Sessão (Épico 5B)
 - **Próximo passo imediato:** Executar o **Épico 5B** (`feat/epic-5b-dossier-ui-print`) lendo apenas as Seções 4 e 5 de `docs/specs/epic-5-consultation-dossier.md`, `ConsultationDossier.ts`, `ConsultationDossierBuilder.ts` e `HistoryView.tsx` para integrar `DossierBuilderPanel.tsx`, `DossierScreenModal.tsx` e `DossierPrintSheetA4.tsx` na rota `/historico`.
+
+---
+
+## [2026-12-15 05:28] Épico 5B — Interface Seletiva W3C COGA em `/historico`, Modo Consulta em Tela e Impressão A4/PDF
+
+- **Status:** Concluído (`100%` — T5B.1 a T5B.4)
+- **Branch:** `feat/epic-5b-dossier-ui-print` (criada a partir de `feat/epic-5a-dossier-domain-exporters` e publicada no remoto sem merge na `main`, preservando a produção atual até validação local)
+- **Modelo utilizado:** Gemini 4 Carbon (Medium)
+
+### Entregas Realizadas
+1. **Divulgação Progressiva & Construtor Seletivo em 4 Blocos (`DossierBuilderPanel.tsx` — T5B.1):**
+   - Integrado `SegmentedScale<ConsultationExportMode>` na seção de exportação de `HistoryView.tsx`, preservando o **Resumo Rápido (`.txt` — 8 linhas)** como padrão de 1 clique e revelando sob demanda o **Dossiê Detalhado e Seletivo**.
+   - Implementados os 4 blocos lineares com hierarquia estrita `<h3>` sob o `<h2>` da seção:
+     - **Passo 1:** atalhos rápidos (`Todos do período`, `Dias de maior desgaste`, `Com anotação ou áudio`, `Limpar seleção`), filtro opcional de datas específicas (`<input type="date">` com `min-w-0` e rótulos explícitos), contador vivo calmo (`role="status"`, `aria-live="polite"`) e seleção agrupada por dia (`DossierDayGroup`) com expansão individual por horário quando há 2+ registros no mesmo dia.
+     - **Passo 2:** 6 `SelectableChip` de pauta prioritária para consulta + `<textarea>` livre + 4 `SelectableChip` dos blocos estruturais e seletor da série secundária do gráfico.
+     - **Passo 3:** curadoria privada *Opt-In* estrita (LGPD) de anotações escritas e gravações de voz iniciando 100% desmarcadas, atalho `"Desmarcar todas as notas e áudios"`, prévia textual, player `<audio controls>` inline para pré-escuta, download individual do áudio e escolha entre player offline embutido no `.html` ou metadado documental.
+     - **Passo 4:** aviso preventivo em `session.sharedDevice === true` e grade responsiva (`grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3`) sem estouros entre `360px` (zoom `200%`), `768px–1024px` (Sidebar aberta) e desktop para Modo Consulta em Tela, pacote `.html` offline, Impressão A4/PDF e Cópia/Download `.txt`.
+2. **Modo Apresentação Presencial (`DossierScreenModal.tsx` — T5B.2):**
+   - Visualização de consultório em tela cheia via `FocusTrapModal` (`fullscreen`, fechamento com `Esc` devolvendo foco exato ao botão acionador), destacando no topo a transparência do recorte e o quadro **"Pauta / O que quero conversar hoje"**, seguidos de resumo executivo, gráfico SVG vetorial, tabela diária semântica, padrões/estratégias que ajudaram e episódios curados com áudios reproduzíveis na hora.
+3. **Folha de Impressão A4 / Salvar PDF (`DossierPrintSheetA4.tsx` — T5B.3):**
+   - Folha dedicada `.sinalia-print-only` (`#FFFFFF` / `#000000`, ocultando `.sinalia-screen-only` em `@media print` quando o modo detalhado está ativo), incorporando o SVG vetorial estático de alto contraste (`DossierStaticSvgBuilder` com quebras reais `M` em lacunas neutras), `break-inside: avoid` nos episódios e selo documental explícito (`[Registro de voz gravado em DD/MM/AAAA às HH:mm — reproduzível na versão HTML digital ou no dispositivo do titular]`) para áudios autorizados, preservando o único `<h1>` da rota `/historico`.
+4. **Validação, Léxico & Portão de Qualidade (T5B.4):**
+   - Adicionadas 20 chaves complementares `dossier.*` em `src/infrastructure/i18n/pt-BR.json` (100% zero hardcode no JSX e zero `<div/span onClick>`) e criada suíte `src/presentation/components/dossier/DossierComponents.test.tsx`.
+   - `npm run typecheck`, `npm run test` (13 arquivos / 45 testes passando, incluindo `pwaAndA11yAudit.test.ts` e `DossierComponents.test.tsx`) e `npm run build` aprovados `100%` sem erros.
+
+### Estado para Revisão Local
+- Todo o ciclo do **Épico 5 (`5A` + `5B`)** encontra-se consolidado na branch `feat/epic-5b-dossier-ui-print`, pronto para validação local (`npm run dev` / `npm run preview`) antes da decisão de merge `--no-ff` na `main` (auto-deploy).

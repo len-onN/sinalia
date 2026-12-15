@@ -1127,5 +1127,26 @@
   "dossier.svg_legend_sensory": "Carga sensorial (1–5, barras tracejadas)",
   "dossier.svg_legend_masking": "Esforço social / masking (0–4, barras tracejadas)",
   "dossier.svg_legend_gap": "Lacuna neutra (dia sem registro)",
-  "dossier.svg_empty_message": "Sem dados suficientes para exibir o gráfico neste recorte."
+  "dossier.svg_empty_message": "Sem dados suficientes para exibir o gráfico neste recorte.",
+
+  "dossier.selection_full_status": "Selecionados: {selected} de {total} registros ({days} dia(s), {notes} nota(s) escrita(s), {audios} áudio(s) incluído(s))",
+  "dossier.custom_dates_summary": "Filtrar por datas específicas (De / Até)",
+  "dossier.custom_dates_active_badge": "Ativo: {start} a {end}",
+  "dossier.day_chip_label": "{date} ({weekday}) — {count} check-in(s)",
+  "dossier.day_notes_badge": "{count} nota(s)",
+  "dossier.day_audios_badge": "{count} áudio(s)",
+  "dossier.day_partial_badge": "Seleção parcial ({selected} de {total})",
+  "dossier.day_hours_summary": "Ajustar horários individuais deste dia ({selected} de {total})",
+  "dossier.hour_chip_label": "{time} — {mode}",
+  "dossier.clear_all_optin_cta": "Desmarcar todas as notas e áudios",
+  "dossier.feedback_optin_cleared": "Todas as anotações escritas e gravações de voz foram desmarcadas do dossiê.",
+  "dossier.feedback_preset_applied": "Filtro rápido aplicado: {selected} de {total} registros selecionados.",
+  "dossier.feedback_selection_cleared": "Seleção de dias limpa (0 registros marcados).",
+  "dossier.feedback_custom_dates_cleared": "Filtro de datas específicas removido. Usando período padrão selecionado acima.",
+  "dossier.copied_detailed_txt_status": "Dossiê em texto copiado",
+  "dossier.feedback_txt_copy_error": "Não foi possível copiar automaticamente. Use o botão Baixar Texto Detalhado (.txt).",
+  "dossier.feedback_print_triggered": "Folha de impressão A4 preparada.",
+  "dossier.screen_modal_title": "Modo Consulta — Relato Selecionado pelo Titular",
+  "dossier.screen_agenda_highlight_title": "Pauta / O que quero conversar hoje",
+  "dossier.print_audio_documentary_stamp": "[Registro de voz gravado em {date} às {time} — reproduzível na versão HTML digital ou no dispositivo do titular]"
 }

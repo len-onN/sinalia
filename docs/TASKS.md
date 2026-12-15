@@ -126,13 +126,13 @@ Para preservar sua franquia de tokens de modelos pesados (_Carbon High_ / _Pro H
 
 ---
 
-### [ ] Épico 5B — Interface Seletiva W3C COGA em `/historico`, Modo Consulta em Tela e Impressão A4 (`5B`)
+### [x] Épico 5B — Interface Seletiva W3C COGA em `/historico`, Modo Consulta em Tela e Impressão A4 (`5B`)
 
 **Modelo sugerido:** `Neon (Medium)` ou `Carbon (Medium)` (toda a lógica de domínio e chaves `pt-BR.json` já prontas no `5A`)  
 **Teto de leitura:** Apenas `LOGBOOK.md` (última entrada), `ConsultationDossier.ts`, `ConsultationDossierBuilder.ts`, `HistoryView.tsx` e **Seções 4 e 5** de `docs/specs/epic-5-consultation-dossier.md`  
-**Branch:** `feat/epic-5b-dossier-ui-print`
+**Branch:** `feat/epic-5b-dossier-ui-print` (a partir de `feat/epic-5a-dossier-domain-exporters`, aguardando validação local antes de merge na `main`)
 
-- [ ] **T5B.1 — Divulgação Progressiva & Construtor Seletivo em 4 Blocos (`DossierBuilderPanel.tsx`):** Integrar seletor `Resumo Rápido (.txt — 8 linhas)` vs. `Dossiê Detalhado e Seletivo` em `HistoryView.tsx` e construir os 4 passos acessíveis (seleção de dias/horários específicos com contador `role="status"`, chips de pauta para consulta, curadoria *Opt-In* individual de anotações escritas e áudios com pré-escuta `<audio controls>` e aviso de aparelho compartilhado).
-- [ ] **T5B.2 — Modo Apresentação Presencial (`DossierScreenModal.tsx`):** Implementar visualização de consultório em tela cheia via `FocusTrapModal` (`Esc` devolvendo foco ao botão acionador) com pauta no topo, gráfico SVG, episódios curados e reprodução imediata dos áudios autorizados.
-- [ ] **T5B.3 — Folha de Impressão A4 / Salvar PDF (`DossierPrintSheetA4.tsx`):** Implementar layout `@media print` dedicado (`.sinalia-print-only`) em preto sobre branco com SVG vetorial estático, `break-inside: avoid` nos episódios e selos documentais para os registros de voz anexados.
-- [ ] **T5B.4 — Portão de Qualidade & Auditoria WCAG/Responsiva:** Validar ausência de estouros entre `360px` (zoom `200%`), `768px–1024px` (Sidebar aberta) e desktop, rodar `npm run typecheck`, `npm run test` e `npm run build` sem erros, atualizar `TASKS.md` e `LOGBOOK.md`, commitar e fazer merge `--no-ff` na `main`.
+- [x] **T5B.1 — Divulgação Progressiva & Construtor Seletivo em 4 Blocos (`DossierBuilderPanel.tsx`):** Integrar seletor `Resumo Rápido (.txt — 8 linhas)` vs. `Dossiê Detalhado e Seletivo` em `HistoryView.tsx` e construir os 4 passos acessíveis (seleção de dias/horários específicos com contador `role="status"`, chips de pauta para consulta, curadoria *Opt-In* individual de anotações escritas e áudios com pré-escuta `<audio controls>` e aviso de aparelho compartilhado).
+- [x] **T5B.2 — Modo Apresentação Presencial (`DossierScreenModal.tsx`):** Implementar visualização de consultório em tela cheia via `FocusTrapModal` (`Esc` devolvendo foco ao botão acionador) com pauta no topo, gráfico SVG, episódios curados e reprodução imediata dos áudios autorizados.
+- [x] **T5B.3 — Folha de Impressão A4 / Salvar PDF (`DossierPrintSheetA4.tsx`):** Implementar layout `@media print` dedicado (`.sinalia-print-only`) em preto sobre branco com SVG vetorial estático, `break-inside: avoid` nos episódios e selos documentais para os registros de voz anexados.
+- [x] **T5B.4 — Portão de Qualidade & Auditoria WCAG/Responsiva:** Validar ausência de estouros entre `360px` (zoom `200%`), `768px–1024px` (Sidebar aberta) e desktop, rodar `npm run typecheck`, `npm run test` e `npm run build` sem erros, atualizar `TASKS.md` e `LOGBOOK.md`, commitar e fazer push em `feat/epic-5b-dossier-ui-print` (sem merge automático na `main` até revisão local).
